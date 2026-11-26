@@ -160,6 +160,207 @@ const PIC_LIBRARY = [
     }
 ];
 
+/**
+ * PIC16F84A Ready-to-Run Programs Library (Had, Animácie, Počítadlá, Tlačidlá, Šablóny)
+ */
+const PIC_PROGRAM_LIBRARY = [
+    {
+        id: 'kocka',
+        name: 'Kocka (Elektronická kocka s TL1)',
+        category: '',
+        tag: 'Kocka',
+        icon: '🎲',
+        desc: 'Pri držaní TL1 svietia všetky LED a prebieha miešanie. Po uvoľnení TL1 náhodná LEDka 3x zabliká a zostane svietiť.',
+        code: `// CONFIG
+#pragma config FOSC = EXTRC
+#pragma config WDTE = OFF
+#pragma config PWRTE = ON
+#pragma config CP = OFF
+
+#define _XTAL_FREQ 4000000
+#include <xc.h>
+
+#define TL1 PORTAbits.RA0
+
+int i;
+int nahoda = 0;
+char kocka[8] = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80};
+
+void main(void) {
+    TRISA = 0x01;
+    TRISB = 0x00;
+    PORTB = 0x00;
+
+    while (1) {
+        if (TL1) {
+            while (TL1) {
+                PORTB = 0xff;
+                __delay_ms(200);
+                nahoda = (nahoda + 1) % 8;
+            }
+            for (i = 0; i < 3; i++) {
+                PORTB = kocka[nahoda];
+                __delay_ms(50);
+                PORTB = 0x00;
+                __delay_ms(50);
+            }
+            PORTB = kocka[nahoda];
+        }
+    }
+    return;
+}
+`
+    },
+    {
+        id: 'svetelny_had',
+        name: 'Svetelný had',
+        category: '',
+        tag: 'Had',
+        icon: '🐍',
+        desc: 'Pri držaní TL1 svetlo postupne rotuje cez LED 1 až 8. Po uvoľnení TL1 vybraná LEDka 3x zabliká a zostane svietiť.',
+        code: `// CONFIG
+#pragma config FOSC = EXTRC
+#pragma config WDTE = OFF
+#pragma config PWRTE = ON
+#pragma config CP = OFF
+
+#define _XTAL_FREQ 4000000
+#include <xc.h>
+
+#define TL1 PORTAbits.RA0
+
+int i;
+int nahoda = 0;
+char had[8] = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80};
+
+void main(void) {
+    TRISA = 0x01;
+    TRISB = 0x00;
+    PORTB = 0x00;
+
+    while (1) {
+        if (TL1) {
+            while (TL1) {
+                PORTB = had[nahoda];
+                __delay_ms(50);
+                nahoda = (nahoda + 1) % 8;
+            }
+            for (i = 0; i < 3; i++) {
+                PORTB = had[nahoda];
+                __delay_ms(50);
+                PORTB = 0x00;
+                __delay_ms(50);
+            }
+            PORTB = had[nahoda];
+        }
+    }
+    return;
+}
+`
+    },
+    {
+        id: 'kocka_hb_db',
+        name: 'Program kocka horný bit a dolný bit',
+        category: '',
+        tag: 'Kocka',
+        icon: '🎲',
+        desc: 'Dvojitá kocka: TL1 mieša dolné bity (LED 1–4, hodnoty 1–6), TL2 mieša horné bity (LED 5–8, hodnoty 1–6). Spojený výsledok svieti na PORTB.',
+        code: `// CONFIG
+#pragma config FOSC = EXTRC     // Oscillator Selection bits (RC oscillator)
+#pragma config WDTE = OFF       // Watchdog Timer (WDT disabled)
+#pragma config PWRTE = ON       // Power-up Timer Enable bit (Power-up Timer is enabled)
+#pragma config CP = OFF         // Code Protection bit (Code protection disabled)
+
+#define _XTAL_FREQ 4000000
+#include <xc.h>
+
+#define TL1 PORTAbits.RA0
+#define TL2 PORTAbits.RA1
+
+int i;
+int nahoda = 0;
+int nahoda2 = 0;
+char kockaDB[6] = {0x01, 0x02, 0x03, 0x04, 0x05, 0x06};
+char kockaHB[6] = {0x10, 0x20, 0x30, 0x40, 0x50, 0x60};
+char vysledokDB = 0;
+char vysledokHB = 0;
+
+void main(void) {
+    TRISA = 0x03;
+    TRISB = 0x00;
+    PORTB = 0x00;
+
+    while (1) {
+        if (TL1) {
+            while (TL1) {
+                PORTB = vysledokHB | 0x0f;
+                nahoda = (nahoda + 1) % 6;
+                __delay_ms(20);
+            }
+            for (i = 0; i < 3; i++) {
+                PORTB = vysledokHB | kockaDB[nahoda];
+                __delay_ms(200);
+                PORTB = vysledokHB;
+                __delay_ms(200);
+            }
+            vysledokDB = kockaDB[nahoda];
+            PORTB = vysledokDB | vysledokHB;
+        }
+
+        if (TL2) {
+            while (TL2) {
+                PORTB = 0xf0 | vysledokDB;
+                nahoda2 = (nahoda2 + 1) % 6;
+                __delay_ms(20);
+            }
+            for (i = 0; i < 3; i++) {
+                PORTB = kockaHB[nahoda2] | vysledokDB;
+                __delay_ms(200);
+                PORTB = vysledokDB;
+                __delay_ms(200);
+            }
+            vysledokHB = kockaHB[nahoda2];
+            PORTB = vysledokHB | vysledokDB;
+        }
+    }
+    return;
+}
+`
+    },
+    {
+        id: 'reset',
+        name: 'Program na vyresetovanie',
+        category: '',
+        tag: 'Reset',
+        icon: '🔄',
+        desc: 'Po stlačení tlačidla TL1 sa vynuluje výstup PORTB a zhasnú sa všetky svietiace LED diódy.',
+        code: `// CONFIG
+#pragma config FOSC = EXTRC     // Oscillator Selection bits (RC oscillator)
+#pragma config WDTE = OFF       // Watchdog Timer (WDT disabled)
+#pragma config PWRTE = ON       // Power-up Timer Enable bit (Power-up Timer is enabled)
+#pragma config CP = OFF         // Code Protection bit (Code protection disabled)
+
+#define _XTAL_FREQ 4000000
+#include <xc.h>
+
+#define TL1 PORTAbits.RA0
+
+void main(void) {
+    TRISA = 0x01;
+    TRISB = 0x00;
+    PORTB = 0x00;
+
+    while (1) {
+        if (TL1) {
+            PORTB = 0x00;
+        }
+    }
+    return;
+}
+`
+    }
+];
+
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { PIC_LIBRARY };
+    module.exports = { PIC_LIBRARY, PIC_PROGRAM_LIBRARY };
 }

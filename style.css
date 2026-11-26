@@ -784,9 +784,10 @@ body {
 
 .CodeMirror {
     height: 100% !important;
-    font-family: var(--font-mono);
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
     font-size: 13.5px;
-    line-height: 1.5;
+    line-height: 1.55;
+    letter-spacing: 0.15px;
 }
 
 /* Custom error gutter marker */
@@ -1008,7 +1009,8 @@ body {
     margin-bottom: 4px;
 }
 
-.lib-item-card {
+#helpModal .lib-item-card,
+#commandsModal .lib-item-card {
     background: var(--bg-main);
     border: 1px solid var(--border-color);
     border-radius: 6px;
@@ -1068,9 +1070,9 @@ body {
     background: var(--bg-card);
     border-radius: 10px;
     box-shadow: var(--shadow-lg);
-    width: 600px;
-    max-width: 90vw;
-    max-height: 85vh;
+    width: 720px;
+    max-width: 94vw;
+    max-height: 88vh;
     display: flex;
     flex-direction: column;
     border: 1px solid var(--border-color);
@@ -1189,112 +1191,689 @@ body {
     border: 1px solid #334155;
 }
 
-/* CodeMirror Dark Theme */
-[data-theme="dark"] .editor-container {
-    background: #090d16;
+/* ==========================================================
+   Code Editor Themes (Modern, High-Contrast & Clear)
+   ========================================================== */
+
+/* Universal Editor Execution & Error Highlights */
+.CodeMirror .cm-active-exec-line {
+    background-color: rgba(34, 197, 94, 0.28) !important;
+    border-left: 3px solid #16a34a !important;
+}
+.CodeMirror .cm-error-line {
+    background-color: rgba(239, 68, 68, 0.24) !important;
+    border-left: 3px solid #ef4444 !important;
 }
 
-[data-theme="dark"] .CodeMirror {
-    background: #090d16 !important;
-    color: #e2e8f0 !important;
+/* 1. VS Code Dark+ Theme */
+.CodeMirror.cm-s-vscode-dark {
+    background: #1e1e1e !important;
+    color: #d4d4d4 !important;
 }
-
-[data-theme="dark"] .CodeMirror-gutters {
-    background: #060910 !important;
-    border-right: 1px solid var(--border-color) !important;
+.cm-s-vscode-dark .CodeMirror-gutters {
+    background: #1e1e1e !important;
+    border-right: 1px solid #2d2d2d !important;
 }
-
-[data-theme="dark"] .CodeMirror-linenumber {
-    color: #475569 !important;
+.cm-s-vscode-dark .CodeMirror-linenumber {
+    color: #858585 !important;
 }
-
-[data-theme="dark"] .CodeMirror-cursor {
-    border-left: 2px solid #38bdf8 !important;
+.cm-s-vscode-dark .CodeMirror-cursor {
+    border-left: 2px solid #569cd6 !important;
 }
-
-[data-theme="dark"] .CodeMirror-activeline-background {
-    background: rgba(56, 189, 248, 0.08) !important;
+.cm-s-vscode-dark .CodeMirror-activeline-background {
+    background: rgba(255, 255, 255, 0.05) !important;
 }
-
-[data-theme="dark"] .CodeMirror-selected,
-[data-theme="dark"] .CodeMirror-focused .CodeMirror-selected,
-[data-theme="dark"] .CodeMirror-line::selection,
-[data-theme="dark"] .CodeMirror-line>span::selection,
-[data-theme="dark"] .CodeMirror-line>span>span::selection {
-    background: rgba(59, 130, 246, 0.3) !important;
+.cm-s-vscode-dark .CodeMirror-selected,
+.cm-s-vscode-dark.CodeMirror-focused .CodeMirror-selected,
+.cm-s-vscode-dark .CodeMirror-line::selection,
+.cm-s-vscode-dark .CodeMirror-line > span::selection {
+    background: #264f78 !important;
 }
-
-/* Syntax Highlighting for Dark Theme */
-[data-theme="dark"] .cm-s-default .cm-keyword {
-    color: #f43f5e !important;
+.cm-s-vscode-dark .cm-keyword {
+    color: #c586c0 !important;
+    font-weight: 700;
+}
+.cm-s-vscode-dark .cm-type {
+    color: #4ec9b0 !important;
     font-weight: 600;
 }
-
-[data-theme="dark"] .cm-s-default .cm-atom {
-    color: #38bdf8 !important;
+.cm-s-vscode-dark .cm-def {
+    color: #dcdcaa !important;
+    font-weight: 700;
 }
-
-[data-theme="dark"] .cm-s-default .cm-number {
-    color: #38bdf8 !important;
-}
-
-[data-theme="dark"] .cm-s-default .cm-def {
-    color: #c084fc !important;
+.cm-s-vscode-dark .cm-builtin {
+    color: #4fc1ff !important;
     font-weight: 600;
 }
-
-[data-theme="dark"] .cm-s-default .cm-variable {
-    color: #f1f5f9 !important;
+.cm-s-vscode-dark .cm-variable {
+    color: #9cdcfe !important;
 }
-
-[data-theme="dark"] .cm-s-default .cm-variable-2 {
-    color: #38bdf8 !important;
+.cm-s-vscode-dark .cm-variable-2 {
+    color: #9cdcfe !important;
 }
-
-[data-theme="dark"] .cm-s-default .cm-type {
-    color: #fb923c !important;
+.cm-s-vscode-dark .cm-property {
+    color: #9cdcfe !important;
 }
-
-[data-theme="dark"] .cm-s-default .cm-comment {
-    color: #64748b !important;
+.cm-s-vscode-dark .cm-number {
+    color: #b5cea8 !important;
+    font-weight: 600;
+}
+.cm-s-vscode-dark .cm-atom {
+    color: #569cd6 !important;
+}
+.cm-s-vscode-dark .cm-string,
+.cm-s-vscode-dark .cm-string-2 {
+    color: #ce9178 !important;
+}
+.cm-s-vscode-dark .cm-comment {
+    color: #6a9955 !important;
     font-style: italic;
 }
-
-[data-theme="dark"] .cm-s-default .cm-string,
-[data-theme="dark"] .cm-s-default .cm-string-2 {
-    color: #4ade80 !important;
-}
-
-[data-theme="dark"] .cm-s-default .cm-meta {
-    color: #f43f5e !important;
+.cm-s-vscode-dark .cm-meta {
+    color: #9cdcfe !important;
     font-weight: 600;
 }
+.cm-s-vscode-dark .cm-operator {
+    color: #d4d4d4 !important;
+}
+.cm-s-vscode-dark div.CodeMirror span.CodeMirror-matchingbracket {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    outline: 1px solid #777777;
+    border-radius: 2px;
+}
 
+/* 2. Monokai Pro Theme (High Contrast & Vibrant) */
+.CodeMirror.cm-s-monokai {
+    background: #272822 !important;
+    color: #f8f8f2 !important;
+}
+.cm-s-monokai .CodeMirror-gutters {
+    background: #272822 !important;
+    border-right: 1px solid #3e3d32 !important;
+}
+.cm-s-monokai .CodeMirror-linenumber {
+    color: #75715e !important;
+}
+.cm-s-monokai .CodeMirror-cursor {
+    border-left: 2px solid #f8f8f0 !important;
+}
+.cm-s-monokai .CodeMirror-activeline-background {
+    background: rgba(255, 255, 255, 0.06) !important;
+}
+.cm-s-monokai .CodeMirror-selected,
+.cm-s-monokai.CodeMirror-focused .CodeMirror-selected,
+.cm-s-monokai .CodeMirror-line::selection,
+.cm-s-monokai .CodeMirror-line > span::selection {
+    background: #49483e !important;
+}
+.cm-s-monokai .cm-keyword {
+    color: #f92672 !important;
+    font-weight: 700;
+}
+.cm-s-monokai .cm-type {
+    color: #66d9ef !important;
+    font-weight: 600;
+}
+.cm-s-monokai .cm-def {
+    color: #a6e22e !important;
+    font-weight: 700;
+}
+.cm-s-monokai .cm-builtin {
+    color: #fd971f !important;
+    font-weight: 600;
+}
+.cm-s-monokai .cm-variable {
+    color: #f8f8f2 !important;
+}
+.cm-s-monokai .cm-variable-2 {
+    color: #66d9ef !important;
+}
+.cm-s-monokai .cm-property {
+    color: #a6e22e !important;
+}
+.cm-s-monokai .cm-number {
+    color: #ae81ff !important;
+    font-weight: 600;
+}
+.cm-s-monokai .cm-atom {
+    color: #ae81ff !important;
+}
+.cm-s-monokai .cm-string,
+.cm-s-monokai .cm-string-2 {
+    color: #e6db74 !important;
+}
+.cm-s-monokai .cm-comment {
+    color: #88846f !important;
+    font-style: italic;
+}
+.cm-s-monokai .cm-meta {
+    color: #f92672 !important;
+    font-weight: 600;
+}
+.cm-s-monokai .cm-operator {
+    color: #f92672 !important;
+}
+.cm-s-monokai div.CodeMirror span.CodeMirror-matchingbracket {
+    color: #a6e22e !important;
+    background: rgba(166, 226, 46, 0.25) !important;
+    outline: 1px solid #a6e22e;
+    border-radius: 2px;
+}
+
+/* 3. One Dark Pro Theme */
+.CodeMirror.cm-s-one-dark {
+    background: #282c34 !important;
+    color: #abb2bf !important;
+}
+.cm-s-one-dark .CodeMirror-gutters {
+    background: #21252b !important;
+    border-right: 1px solid #181a1f !important;
+}
+.cm-s-one-dark .CodeMirror-linenumber {
+    color: #5c6370 !important;
+}
+.cm-s-one-dark .CodeMirror-cursor {
+    border-left: 2px solid #528bff !important;
+}
+.cm-s-one-dark .CodeMirror-activeline-background {
+    background: rgba(255, 255, 255, 0.04) !important;
+}
+.cm-s-one-dark .CodeMirror-selected,
+.cm-s-one-dark.CodeMirror-focused .CodeMirror-selected,
+.cm-s-one-dark .CodeMirror-line::selection,
+.cm-s-one-dark .CodeMirror-line > span::selection {
+    background: #3e4451 !important;
+}
+.cm-s-one-dark .cm-keyword {
+    color: #c678dd !important;
+    font-weight: 700;
+}
+.cm-s-one-dark .cm-type {
+    color: #e5c07b !important;
+    font-weight: 600;
+}
+.cm-s-one-dark .cm-def {
+    color: #61afef !important;
+    font-weight: 700;
+}
+.cm-s-one-dark .cm-builtin {
+    color: #e06c75 !important;
+    font-weight: 600;
+}
+.cm-s-one-dark .cm-variable {
+    color: #abb2bf !important;
+}
+.cm-s-one-dark .cm-variable-2 {
+    color: #56b6c2 !important;
+}
+.cm-s-one-dark .cm-property {
+    color: #e06c75 !important;
+}
+.cm-s-one-dark .cm-number {
+    color: #d19a66 !important;
+    font-weight: 600;
+}
+.cm-s-one-dark .cm-atom {
+    color: #d19a66 !important;
+}
+.cm-s-one-dark .cm-string,
+.cm-s-one-dark .cm-string-2 {
+    color: #98c379 !important;
+}
+.cm-s-one-dark .cm-comment {
+    color: #7f848e !important;
+    font-style: italic;
+}
+.cm-s-one-dark .cm-meta {
+    color: #c678dd !important;
+    font-weight: 600;
+}
+.cm-s-one-dark .cm-operator {
+    color: #56b6c2 !important;
+}
+.cm-s-one-dark div.CodeMirror span.CodeMirror-matchingbracket {
+    color: #98c379 !important;
+    background: rgba(152, 195, 121, 0.25) !important;
+    outline: 1px solid #98c379;
+    border-radius: 2px;
+}
+
+/* 4. Dracula Theme */
+.CodeMirror.cm-s-dracula {
+    background: #282a36 !important;
+    color: #f8f8f2 !important;
+}
+.cm-s-dracula .CodeMirror-gutters {
+    background: #21222c !important;
+    border-right: 1px solid #191a21 !important;
+}
+.cm-s-dracula .CodeMirror-linenumber {
+    color: #6272a4 !important;
+}
+.cm-s-dracula .CodeMirror-cursor {
+    border-left: 2px solid #f8f8f2 !important;
+}
+.cm-s-dracula .CodeMirror-activeline-background {
+    background: rgba(255, 255, 255, 0.04) !important;
+}
+.cm-s-dracula .CodeMirror-selected,
+.cm-s-dracula.CodeMirror-focused .CodeMirror-selected,
+.cm-s-dracula .CodeMirror-line::selection,
+.cm-s-dracula .CodeMirror-line > span::selection {
+    background: #44475a !important;
+}
+.cm-s-dracula .cm-keyword {
+    color: #ff79c6 !important;
+    font-weight: 700;
+}
+.cm-s-dracula .cm-type {
+    color: #8be9fd !important;
+    font-weight: 600;
+}
+.cm-s-dracula .cm-def {
+    color: #50fa7b !important;
+    font-weight: 700;
+}
+.cm-s-dracula .cm-builtin {
+    color: #ffb86c !important;
+    font-weight: 600;
+}
+.cm-s-dracula .cm-variable {
+    color: #f8f8f2 !important;
+}
+.cm-s-dracula .cm-variable-2 {
+    color: #8be9fd !important;
+}
+.cm-s-dracula .cm-property {
+    color: #ffb86c !important;
+}
+.cm-s-dracula .cm-number {
+    color: #bd93f9 !important;
+    font-weight: 600;
+}
+.cm-s-dracula .cm-atom {
+    color: #bd93f9 !important;
+}
+.cm-s-dracula .cm-string,
+.cm-s-dracula .cm-string-2 {
+    color: #f1fa8c !important;
+}
+.cm-s-dracula .cm-comment {
+    color: #7988b4 !important;
+    font-style: italic;
+}
+.cm-s-dracula .cm-meta {
+    color: #ff79c6 !important;
+    font-weight: 600;
+}
+.cm-s-dracula .cm-operator {
+    color: #ff79c6 !important;
+}
+.cm-s-dracula div.CodeMirror span.CodeMirror-matchingbracket {
+    color: #50fa7b !important;
+    background: rgba(80, 250, 123, 0.25) !important;
+    outline: 1px solid #50fa7b;
+    border-radius: 2px;
+}
+
+/* 5. GitHub Dark Theme */
+.CodeMirror.cm-s-github-dark {
+    background: #0d1117 !important;
+    color: #c9d1d9 !important;
+}
+.cm-s-github-dark .CodeMirror-gutters {
+    background: #0d1117 !important;
+    border-right: 1px solid #21262d !important;
+}
+.cm-s-github-dark .CodeMirror-linenumber {
+    color: #6e7681 !important;
+}
+.cm-s-github-dark .CodeMirror-cursor {
+    border-left: 2px solid #58a6ff !important;
+}
+.cm-s-github-dark .CodeMirror-activeline-background {
+    background: rgba(110, 118, 129, 0.1) !important;
+}
+.cm-s-github-dark .CodeMirror-selected,
+.cm-s-github-dark.CodeMirror-focused .CodeMirror-selected,
+.cm-s-github-dark .CodeMirror-line::selection,
+.cm-s-github-dark .CodeMirror-line > span::selection {
+    background: #1f6feb40 !important;
+}
+.cm-s-github-dark .cm-keyword {
+    color: #ff7b72 !important;
+    font-weight: 700;
+}
+.cm-s-github-dark .cm-type {
+    color: #ff7b72 !important;
+    font-weight: 600;
+}
+.cm-s-github-dark .cm-def {
+    color: #d2a8ff !important;
+    font-weight: 700;
+}
+.cm-s-github-dark .cm-builtin {
+    color: #ffa657 !important;
+    font-weight: 600;
+}
+.cm-s-github-dark .cm-variable {
+    color: #c9d1d9 !important;
+}
+.cm-s-github-dark .cm-variable-2 {
+    color: #79c0ff !important;
+}
+.cm-s-github-dark .cm-property {
+    color: #79c0ff !important;
+}
+.cm-s-github-dark .cm-number {
+    color: #79c0ff !important;
+    font-weight: 600;
+}
+.cm-s-github-dark .cm-atom {
+    color: #79c0ff !important;
+}
+.cm-s-github-dark .cm-string,
+.cm-s-github-dark .cm-string-2 {
+    color: #a5d6ff !important;
+}
+.cm-s-github-dark .cm-comment {
+    color: #8b949e !important;
+    font-style: italic;
+}
+.cm-s-github-dark .cm-meta {
+    color: #ff7b72 !important;
+    font-weight: 600;
+}
+.cm-s-github-dark .cm-operator {
+    color: #ff7b72 !important;
+}
+.cm-s-github-dark div.CodeMirror span.CodeMirror-matchingbracket {
+    color: #3fb950 !important;
+    background: rgba(63, 185, 80, 0.25) !important;
+    outline: 1px solid #3fb950;
+    border-radius: 2px;
+}
+
+/* 6. Solarized Dark Theme */
+.CodeMirror.cm-s-solarized-dark {
+    background: #002b36 !important;
+    color: #839496 !important;
+}
+.cm-s-solarized-dark .CodeMirror-gutters {
+    background: #073642 !important;
+    border-right: 1px solid #002b36 !important;
+}
+.cm-s-solarized-dark .CodeMirror-linenumber {
+    color: #586e75 !important;
+}
+.cm-s-solarized-dark .CodeMirror-cursor {
+    border-left: 2px solid #839496 !important;
+}
+.cm-s-solarized-dark .CodeMirror-activeline-background {
+    background: rgba(7, 54, 66, 0.6) !important;
+}
+.cm-s-solarized-dark .CodeMirror-selected,
+.cm-s-solarized-dark.CodeMirror-focused .CodeMirror-selected,
+.cm-s-solarized-dark .CodeMirror-line::selection,
+.cm-s-solarized-dark .CodeMirror-line > span::selection {
+    background: #073642 !important;
+}
+.cm-s-solarized-dark .cm-keyword {
+    color: #859900 !important;
+    font-weight: 700;
+}
+.cm-s-solarized-dark .cm-type {
+    color: #b58900 !important;
+    font-weight: 600;
+}
+.cm-s-solarized-dark .cm-def {
+    color: #268bd2 !important;
+    font-weight: 700;
+}
+.cm-s-solarized-dark .cm-builtin {
+    color: #cb4b16 !important;
+    font-weight: 600;
+}
+.cm-s-solarized-dark .cm-variable {
+    color: #839496 !important;
+}
+.cm-s-solarized-dark .cm-variable-2 {
+    color: #2aa198 !important;
+}
+.cm-s-solarized-dark .cm-property {
+    color: #2aa198 !important;
+}
+.cm-s-solarized-dark .cm-number {
+    color: #d33682 !important;
+    font-weight: 600;
+}
+.cm-s-solarized-dark .cm-atom {
+    color: #d33682 !important;
+}
+.cm-s-solarized-dark .cm-string,
+.cm-s-solarized-dark .cm-string-2 {
+    color: #2aa198 !important;
+}
+.cm-s-solarized-dark .cm-comment {
+    color: #657b83 !important;
+    font-style: italic;
+}
+.cm-s-solarized-dark .cm-meta {
+    color: #cb4b16 !important;
+    font-weight: 600;
+}
+.cm-s-solarized-dark .cm-operator {
+    color: #859900 !important;
+}
+.cm-s-solarized-dark div.CodeMirror span.CodeMirror-matchingbracket {
+    color: #859900 !important;
+    background: rgba(133, 153, 0, 0.25) !important;
+    outline: 1px solid #859900;
+    border-radius: 2px;
+}
+
+/* 7. VS Code Light Theme */
+.CodeMirror.cm-s-vscode-light {
+    background: #ffffff !important;
+    color: #1f2937 !important;
+}
+.cm-s-vscode-light .CodeMirror-gutters {
+    background: #f8fafc !important;
+    border-right: 1px solid #e2e8f0 !important;
+}
+.cm-s-vscode-light .CodeMirror-linenumber {
+    color: #94a3b8 !important;
+}
+.cm-s-vscode-light .CodeMirror-cursor {
+    border-left: 2px solid #000000 !important;
+}
+.cm-s-vscode-light .CodeMirror-activeline-background {
+    background: rgba(0, 0, 0, 0.03) !important;
+}
+.cm-s-vscode-light .CodeMirror-selected,
+.cm-s-vscode-light.CodeMirror-focused .CodeMirror-selected,
+.cm-s-vscode-light .CodeMirror-line::selection,
+.cm-s-vscode-light .CodeMirror-line > span::selection {
+    background: #add6ff !important;
+}
+.cm-s-vscode-light .cm-keyword {
+    color: #0000ff !important;
+    font-weight: 700;
+}
+.cm-s-vscode-light .cm-type {
+    color: #267f99 !important;
+    font-weight: 600;
+}
+.cm-s-vscode-light .cm-def {
+    color: #795e26 !important;
+    font-weight: 700;
+}
+.cm-s-vscode-light .cm-builtin {
+    color: #001080 !important;
+    font-weight: 600;
+}
+.cm-s-vscode-light .cm-variable {
+    color: #001080 !important;
+}
+.cm-s-vscode-light .cm-variable-2 {
+    color: #0070c1 !important;
+}
+.cm-s-vscode-light .cm-property {
+    color: #001080 !important;
+}
+.cm-s-vscode-light .cm-number {
+    color: #098658 !important;
+    font-weight: 600;
+}
+.cm-s-vscode-light .cm-atom {
+    color: #0000ff !important;
+}
+.cm-s-vscode-light .cm-string,
+.cm-s-vscode-light .cm-string-2 {
+    color: #a31515 !important;
+}
+.cm-s-vscode-light .cm-comment {
+    color: #008000 !important;
+    font-style: italic;
+}
+.cm-s-vscode-light .cm-meta {
+    color: #af00db !important;
+    font-weight: 600;
+}
+.cm-s-vscode-light .cm-operator {
+    color: #000000 !important;
+}
+.cm-s-vscode-light div.CodeMirror span.CodeMirror-matchingbracket {
+    color: #000000 !important;
+    background: rgba(0, 0, 0, 0.08) !important;
+    outline: 1px solid #888888;
+    border-radius: 2px;
+}
+
+/* 8. GitHub Light Theme */
+.CodeMirror.cm-s-github-light {
+    background: #ffffff !important;
+    color: #24292f !important;
+}
+.cm-s-github-light .CodeMirror-gutters {
+    background: #f6f8fa !important;
+    border-right: 1px solid #d0d7de !important;
+}
+.cm-s-github-light .CodeMirror-linenumber {
+    color: #8c959f !important;
+}
+.cm-s-github-light .CodeMirror-cursor {
+    border-left: 2px solid #0969da !important;
+}
+.cm-s-github-light .CodeMirror-activeline-background {
+    background: rgba(234, 238, 242, 0.6) !important;
+}
+.cm-s-github-light .CodeMirror-selected,
+.cm-s-github-light.CodeMirror-focused .CodeMirror-selected,
+.cm-s-github-light .CodeMirror-line::selection,
+.cm-s-github-light .CodeMirror-line > span::selection {
+    background: #b6e3ff !important;
+}
+.cm-s-github-light .cm-keyword {
+    color: #cf222e !important;
+    font-weight: 700;
+}
+.cm-s-github-light .cm-type {
+    color: #953800 !important;
+    font-weight: 600;
+}
+.cm-s-github-light .cm-def {
+    color: #8250df !important;
+    font-weight: 700;
+}
+.cm-s-github-light .cm-builtin {
+    color: #0550ae !important;
+    font-weight: 600;
+}
+.cm-s-github-light .cm-variable {
+    color: #24292f !important;
+}
+.cm-s-github-light .cm-variable-2 {
+    color: #0550ae !important;
+}
+.cm-s-github-light .cm-property {
+    color: #0550ae !important;
+}
+.cm-s-github-light .cm-number {
+    color: #0550ae !important;
+    font-weight: 600;
+}
+.cm-s-github-light .cm-atom {
+    color: #cf222e !important;
+}
+.cm-s-github-light .cm-string,
+.cm-s-github-light .cm-string-2 {
+    color: #0a3069 !important;
+}
+.cm-s-github-light .cm-comment {
+    color: #6e7781 !important;
+    font-style: italic;
+}
+.cm-s-github-light .cm-meta {
+    color: #cf222e !important;
+    font-weight: 600;
+}
+.cm-s-github-light .cm-operator {
+    color: #cf222e !important;
+}
+.cm-s-github-light div.CodeMirror span.CodeMirror-matchingbracket {
+    color: #1a7f37 !important;
+    background: rgba(26, 127, 55, 0.15) !important;
+    outline: 1px solid #1a7f37;
+    border-radius: 2px;
+}
+
+/* Fallback default theme in dark mode */
+[data-theme="dark"] .CodeMirror.cm-s-default {
+    background: #1e1e1e !important;
+    color: #d4d4d4 !important;
+}
+[data-theme="dark"] .cm-s-default .CodeMirror-gutters {
+    background: #1e1e1e !important;
+    border-right: 1px solid #2d2d2d !important;
+}
+[data-theme="dark"] .cm-s-default .cm-keyword {
+    color: #c586c0 !important;
+    font-weight: 700;
+}
+[data-theme="dark"] .cm-s-default .cm-type {
+    color: #4ec9b0 !important;
+    font-weight: 600;
+}
+[data-theme="dark"] .cm-s-default .cm-def {
+    color: #dcdcaa !important;
+    font-weight: 700;
+}
 [data-theme="dark"] .cm-s-default .cm-builtin {
-    color: #60a5fa !important;
+    color: #4fc1ff !important;
+    font-weight: 600;
 }
-
+[data-theme="dark"] .cm-s-default .cm-variable {
+    color: #9cdcfe !important;
+}
+[data-theme="dark"] .cm-s-default .cm-number {
+    color: #b5cea8 !important;
+    font-weight: 600;
+}
+[data-theme="dark"] .cm-s-default .cm-string {
+    color: #ce9178 !important;
+}
+[data-theme="dark"] .cm-s-default .cm-comment {
+    color: #6a9955 !important;
+    font-style: italic;
+}
+[data-theme="dark"] .cm-s-default .cm-meta {
+    color: #9cdcfe !important;
+    font-weight: 600;
+}
 [data-theme="dark"] .cm-s-default .cm-operator {
-    color: #f43f5e !important;
-}
-
-[data-theme="dark"] div.CodeMirror span.CodeMirror-matchingbracket {
-    color: #4ade80 !important;
-    font-weight: bold;
-    border-bottom: 2px solid #4ade80;
-}
-
-[data-theme="dark"] div.CodeMirror span.CodeMirror-nonmatchingbracket {
-    color: #ef4444 !important;
-}
-
-[data-theme="dark"] .cm-error-line {
-    background-color: rgba(239, 68, 68, 0.22) !important;
-}
-
-[data-theme="dark"] .cm-active-exec-line {
-    background-color: rgba(34, 197, 94, 0.22) !important;
-    border-left: 3px solid #22c55e !important;
+    color: #d4d4d4 !important;
 }
 
 /* Console Diagnostics in Dark Mode */
@@ -1419,4 +1998,500 @@ body {
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
     background: #334155;
+}
+
+/* ==========================================================
+   Modern Dynamic Toolbar Buttons (Run/Stop, Step/Pause)
+   ========================================================== */
+.btn-toggle-state {
+    min-width: 104px;
+    height: 32px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.2s ease;
+}
+
+.btn-toggle-state:active {
+    transform: scale(0.95);
+}
+
+.btn-toggle-state .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-toggle-state .btn-text {
+    display: inline-block;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* State Morph Transition Animation */
+.btn-toggle-state.morph-anim {
+    animation: btnStateMorph 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes btnStateMorph {
+    0% {
+        transform: scale(0.92);
+        opacity: 0.85;
+    }
+    50% {
+        transform: scale(1.04);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Theme Gallery & Live Preview in Settings */
+.theme-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.theme-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    user-select: none;
+    position: relative;
+}
+
+.theme-card:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-1.5px);
+    box-shadow: var(--shadow-sm);
+}
+
+.theme-card.active {
+    border-color: var(--accent-primary);
+    background: rgba(37, 99, 235, 0.08);
+    box-shadow: 0 0 0 1.5px var(--accent-primary);
+}
+
+[data-theme="dark"] .theme-card {
+    background: #131d2e;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .theme-card:hover {
+    border-color: #3b82f6;
+    background: #18253b;
+}
+
+[data-theme="dark"] .theme-card.active {
+    background: rgba(59, 130, 246, 0.18);
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 1.5px #3b82f6;
+}
+
+.theme-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+}
+
+.theme-card-name {
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-primary);
+}
+
+.theme-card-check {
+    display: none;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-primary);
+}
+
+.theme-card.active .theme-card-check {
+    display: inline-block;
+}
+
+[data-theme="dark"] .theme-card.active .theme-card-check {
+    color: #60a5fa;
+}
+
+.theme-badge {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.theme-badge-dark {
+    background: #1e293b;
+    color: #94a3b8;
+    border: 1px solid #334155;
+}
+
+.theme-badge-light {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.theme-badge-auto {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.theme-card-palette {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.palette-swatch {
+    width: 22px;
+    height: 13px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.palette-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.theme-preview-box.CodeMirror {
+    height: auto !important;
+    max-height: 230px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.16);
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.theme-preview-code-inner {
+    display: flex;
+    flex-direction: column;
+}
+
+.preview-line {
+    display: flex;
+    align-items: baseline;
+    min-height: 18px;
+    font-family: inherit;
+}
+
+.preview-ln {
+    width: 20px;
+    margin-right: 12px;
+    text-align: right;
+    font-size: 11px;
+    color: #64748b;
+    opacity: 0.6;
+    user-select: none;
+    flex-shrink: 0;
+    font-family: inherit;
+}
+
+.preview-code {
+    flex: 1;
+    white-space: pre;
+    font-family: inherit;
+}
+
+/* ==========================================================
+   Program & Function Library Modal (Split View Popup)
+   ========================================================== */
+.library-modal-dialog {
+    width: 980px;
+    max-width: 95vw;
+    height: 640px;
+    max-height: 88vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.lib-header-badge {
+    font-size: 10px;
+    font-weight: 700;
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+[data-theme="dark"] .lib-header-badge {
+    background: #1e293b;
+    color: #60a5fa;
+    border-color: #3b82f6;
+}
+
+.library-modal-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+/* Left Sidebar */
+.library-sidebar {
+    width: 310px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border-color);
+    background: var(--bg-main);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.library-search-box {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-card);
+}
+
+.library-search-input {
+    width: 100%;
+    padding: 7px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-main);
+    color: var(--text-primary);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.library-search-input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.library-items-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.lib-category-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    margin: 8px 4px 2px 4px;
+}
+
+.lib-item-card {
+    padding: 9px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    border: 1.5px solid var(--border-color);
+    transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 4px;
+    background: var(--bg-card);
+    user-select: none;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+}
+
+.lib-item-card:hover {
+    border-color: var(--accent-primary);
+    transform: translateX(2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.lib-item-card.active {
+    border-color: var(--accent-primary);
+    background: #eff6ff;
+    box-shadow: 0 0 0 1.5px var(--accent-primary);
+}
+
+[data-theme="dark"] .lib-item-card {
+    background: #131d2e;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .lib-item-card:hover {
+    background: #1a273e;
+    border-color: #3b82f6;
+}
+
+[data-theme="dark"] .lib-item-card.active {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 1.5px #3b82f6;
+}
+
+.lib-item-title-row {
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+}
+
+.lib-item-name {
+    width: 100%;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+}
+
+.lib-item-tag {
+    font-size: 9.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    color: #475569;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+}
+
+[data-theme="dark"] .lib-item-tag {
+    background: #1e293b;
+    color: #94a3b8;
+}
+
+.lib-item-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Right Content Area */
+.library-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-card);
+    min-width: 0;
+}
+
+.library-content-header {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg-card);
+}
+
+.library-content-meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.lib-detail-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.lib-detail-desc {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.library-content-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.library-code-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-main);
+}
+
+.library-code-container .CodeMirror {
+    height: 100% !important;
+    font-size: 13px;
+    line-height: 1.5;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+}
+
+@media (max-width: 768px) {
+    .library-modal-body {
+        flex-direction: column;
+    }
+    .library-sidebar {
+        width: 100%;
+        height: 200px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
 }

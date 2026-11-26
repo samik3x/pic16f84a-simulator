@@ -175,7 +175,7 @@ class PIC16F84A {
         }
     }
 
-    stop() {
+    stop(notify = true) {
         this.isRunning = false;
         this.isPaused = false;
         this.isStepping = false;
@@ -187,7 +187,7 @@ class PIC16F84A {
             this.stepResolver();
             this.stepResolver = null;
         }
-        if (this.onExecutionEnd) {
+        if (notify && this.onExecutionEnd) {
             this.onExecutionEnd();
         }
         this.notifyState();
@@ -226,11 +226,11 @@ class PIC16F84A {
         }
     }
 
-    async runAST(ast, breakpoints = new Set()) {
-        this.stop();
+    async runAST(ast, breakpoints = new Set(), startPaused = false) {
+        this.stop(false);
         this.isRunning = true;
-        this.isPaused = false;
-        this.isStepping = false;
+        this.isPaused = startPaused;
+        this.isStepping = startPaused;
         this.abortController = new AbortController();
         const signal = this.abortController.signal;
 
@@ -280,10 +280,13 @@ class PIC16F84A {
                 console.error(err);
             }
         } finally {
+            const wasRunning = this.isRunning;
             this.isRunning = false;
             this.isPaused = false;
             this.isStepping = false;
-            if (this.onExecutionEnd) this.onExecutionEnd();
+            if (wasRunning && this.onExecutionEnd) {
+                this.onExecutionEnd();
+            }
             this.notifyState();
         }
     }

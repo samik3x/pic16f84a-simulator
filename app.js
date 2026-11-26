@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const pic = new PIC16F84A();
 
     let editor = null;
+    let libraryEditor = null;
+    let selectedLibProgram = null;
     let activeLineHandle = null;
     let errorGutterMarkers = [];
     const breakpoints = new Set(); // Set of 1-based line numbers
@@ -16,9 +18,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const editorTextarea = document.getElementById('codeEditorArea');
 
     if (typeof CodeMirror !== 'undefined') {
+        // Register enhanced PIC C syntax mode with highlighted hardware registers and delays
+        if (CodeMirror.resolveMode) {
+            try {
+                const baseCMode = CodeMirror.resolveMode('text/x-csrc');
+                const picBuiltins = [
+                    'TRISA', 'TRISB', 'PORTA', 'PORTB', 'PORTAbits', 'PORTBbits',
+                    'STATUS', 'OPTION_REG', 'INTCON',
+                    'RA0', 'RA1', 'RA2', 'RA3', 'RA4',
+                    'RB0', 'RB1', 'RB2', 'RB3', 'RB4', 'RB5', 'RB6', 'RB7',
+                    'TL1', 'TL2', 'TL3', 'TL4', 'TL5',
+                    '__delay_ms', '__delay_us', '_XTAL_FREQ'
+                ];
+                const extendedBuiltin = Object.assign({}, baseCMode.builtin || {});
+                picBuiltins.forEach(w => { extendedBuiltin[w] = true; });
+
+                CodeMirror.defineMIME('text/x-pic-c', Object.assign({}, baseCMode, {
+                    builtin: extendedBuiltin
+                }));
+            } catch (e) {
+                console.warn('PIC C syntax mode registration fallback:', e);
+            }
+        }
+
         editor = CodeMirror.fromTextArea(editorTextarea, {
-            mode: 'text/x-csrc',
-            theme: 'default',
+            mode: (CodeMirror.mimeModes && CodeMirror.mimeModes['text/x-pic-c']) ? 'text/x-pic-c' : 'text/x-csrc',
+            theme: 'vscode-dark',
             lineNumbers: true,
             styleActiveLine: true,
             matchBrackets: true,
@@ -28,8 +53,13 @@ document.addEventListener('DOMContentLoaded', () => {
             indentWithTabs: false,
             gutters: ['CodeMirror-linenumbers', 'breakpoints', 'error-gutter'],
             extraKeys: {
-                'F5': () => handleRun(),
-                'F10': () => handleStep(),
+                'F10': () => {
+                    if (pic.isRunning && !pic.isPaused) {
+                        handlePause();
+                    } else {
+                        handleStep();
+                    }
+                },
                 'Tab': (cm) => cm.replaceSelection('    ', 'end')
             }
         });
@@ -75,9 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 3. UI Elements
     const btnRun = document.getElementById('btnRun');
-    const btnPause = document.getElementById('btnPause');
     const btnStep = document.getElementById('btnStep');
-    const btnStop = document.getElementById('btnStop');
     const btnMclrReset = document.getElementById('btnMclrReset');
 
     const statusPill = document.getElementById('statusPill');
@@ -97,14 +125,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const compilerLogsList = document.getElementById('compilerLogsList');
     const errorCountBadge = document.getElementById('errorCountBadge');
 
-    // 4. Activity Rail Buttons
+    // 4. Activity Rail Buttons & Modals
     const railBtnEditor = document.getElementById('railBtnEditor');
-    const railBtnLibrary = document.getElementById('railBtnLibrary');
-    const railBtnQuickRun = document.getElementById('railBtnQuickRun');
     const railBtnSettings = document.getElementById('railBtnSettings');
+    const railBtnLibrary = document.getElementById('railBtnLibrary');
     const helpModal = document.getElementById('helpModal');
     const btnCloseHelpModal = document.getElementById('btnCloseHelpModal');
     const btnDismissHelpModal = document.getElementById('btnDismissHelpModal');
+
+    const libraryModal = document.getElementById('libraryModal');
+    const btnCloseLibraryModal = document.getElementById('btnCloseLibraryModal');
+    const btnDismissLibraryModal = document.getElementById('btnDismissLibraryModal');
+    const librarySearchInput = document.getElementById('librarySearchInput');
+    const libraryItemsList = document.getElementById('libraryItemsList');
+    const libDetailTitle = document.getElementById('libDetailTitle');
+    const libDetailDesc = document.getElementById('libDetailDesc');
+    const libDetailBadge = document.getElementById('libDetailBadge');
+    const btnLoadLibCode = document.getElementById('btnLoadLibCode');
+    const btnCopyLibCode = document.getElementById('btnCopyLibCode');
+    const btnCopyLibCodeText = document.getElementById('btnCopyLibCodeText');
+    const libraryCodeViewerContainer = document.getElementById('libraryCodeViewerContainer');
 
     // 5. Setup Speed Configuration
     function applySpeedSetting() {
@@ -144,9 +184,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 7. Theme Management (Biele pozadie, Čierne pozadie, Systémové pozadie)
+    // 7. Theme & Code Editor Appearance Management
     const themeSelector = document.getElementById('themeSelector');
     const modalThemeSelector = document.getElementById('modalThemeSelector');
+    const modalEditorThemeSelector = document.getElementById('modalEditorThemeSelector');
+    const modalFontSizeSelector = document.getElementById('modalFontSizeSelector');
 
     function getSystemTheme() {
         return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
@@ -168,14 +210,106 @@ document.addEventListener('DOMContentLoaded', () => {
         if (themeSelector) themeSelector.value = choice;
         if (modalThemeSelector) modalThemeSelector.value = choice;
 
-        if (typeof editor !== 'undefined' && editor) {
+        // Re-evaluate editor theme if set to 'auto'
+        const currentEditorTheme = localStorage.getItem('prm_editor_theme') || 'auto';
+        applyEditorTheme(currentEditorTheme, false);
+
+        if (typeof editor !== 'undefined' && editor && editor.refresh) {
             editor.refresh();
         }
     }
 
-    // Load initial theme from localStorage (default to 'light' / biele pozadie)
+    const themeLabels = {
+        'auto': 'Automaticky (prispôsobuje sa pozadiu)',
+        'vscode-dark': 'VS Code Tmavý (Moderný & Prehľadný)',
+        'monokai': 'Monokai Pro (Vysoký kontrast)',
+        'one-dark': 'One Dark Pro (Elegantný)',
+        'dracula': 'Dracula (Fialovo-tmavý)',
+        'github-dark': 'GitHub Tmavý',
+        'solarized-dark': 'Solarized Tmavý (Šetrný k očiam)',
+        'vscode-light': 'VS Code Svetlý (Čistý & Prehľadný)',
+        'github-light': 'GitHub Svetlý (Klasický)'
+    };
+
+    function updateThemePreview(choice, resolvedTheme) {
+        // Update active theme card
+        const themeCards = document.querySelectorAll('.theme-card');
+        themeCards.forEach(card => {
+            if (card.getAttribute('data-theme-id') === choice) {
+                card.classList.add('active');
+            } else {
+                card.classList.remove('active');
+            }
+        });
+
+        // Update live syntax preview box classes
+        const previewBox = document.getElementById('themePreviewBox');
+        if (previewBox) {
+            previewBox.className = previewBox.className.replace(/\bcm-s-[a-zA-Z0-9_-]+\b/g, '').trim();
+            previewBox.classList.add(`cm-s-${resolvedTheme}`);
+        }
+
+        // Update preview label
+        const previewLabel = document.getElementById('themePreviewLabel');
+        if (previewLabel) {
+            previewLabel.textContent = themeLabels[choice] || resolvedTheme;
+        }
+    }
+
+    function applyEditorTheme(choice, save = true) {
+        let resolvedTheme = choice;
+        if (choice === 'auto') {
+            const currentAppTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            resolvedTheme = (currentAppTheme === 'dark') ? 'vscode-dark' : 'vscode-light';
+        }
+
+        if (typeof editor !== 'undefined' && editor && editor.setOption) {
+            editor.setOption('theme', resolvedTheme);
+            editor.refresh();
+        }
+
+        if (typeof libraryEditor !== 'undefined' && libraryEditor && libraryEditor.setOption) {
+            libraryEditor.setOption('theme', resolvedTheme);
+            libraryEditor.refresh();
+        }
+
+        if (modalEditorThemeSelector) {
+            modalEditorThemeSelector.value = choice;
+        }
+
+        updateThemePreview(choice, resolvedTheme);
+
+        if (save) {
+            localStorage.setItem('prm_editor_theme', choice);
+        }
+    }
+
+    function applyEditorFontSize(size, save = true) {
+        const parsed = parseFloat(size) || 13.5;
+        const cmEl = document.querySelector('.CodeMirror');
+        if (cmEl) {
+            cmEl.style.fontSize = parsed + 'px';
+        }
+        if (typeof editor !== 'undefined' && editor && editor.refresh) {
+            editor.refresh();
+        }
+        if (modalFontSizeSelector) {
+            modalFontSizeSelector.value = String(parsed);
+        }
+        if (save) {
+            localStorage.setItem('prm_editor_fontsize', String(parsed));
+        }
+    }
+
+    // Load initial themes & font size from localStorage
     const savedTheme = localStorage.getItem('prm_theme') || 'light';
     applyTheme(savedTheme, false);
+
+    const savedEditorTheme = localStorage.getItem('prm_editor_theme') || 'auto';
+    applyEditorTheme(savedEditorTheme, false);
+
+    const savedFontSize = localStorage.getItem('prm_editor_fontsize') || '13.5';
+    applyEditorFontSize(savedFontSize, false);
 
     if (themeSelector) {
         themeSelector.addEventListener('change', (e) => {
@@ -188,6 +322,29 @@ document.addEventListener('DOMContentLoaded', () => {
             applyTheme(e.target.value);
         });
     }
+
+    if (modalEditorThemeSelector) {
+        modalEditorThemeSelector.addEventListener('change', (e) => {
+            applyEditorTheme(e.target.value);
+        });
+    }
+
+    if (modalFontSizeSelector) {
+        modalFontSizeSelector.addEventListener('change', (e) => {
+            applyEditorFontSize(e.target.value);
+        });
+    }
+
+    // Theme Card Gallery Click Listeners
+    const themeCards = document.querySelectorAll('.theme-card');
+    themeCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const themeId = card.getAttribute('data-theme-id');
+            if (themeId) {
+                applyEditorTheme(themeId, true);
+            }
+        });
+    });
 
     // Listen for OS system theme changes when user chooses 'system'
     if (window.matchMedia) {
@@ -336,12 +493,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const ast = compileProgram();
             if (!ast) return;
 
-            pic.isPaused = true;
-            pic.isStepping = true;
+            applySpeedSetting();
             updateRunStateUI(true);
 
-            // Run AST in background
-            pic.runAST(ast, breakpoints).finally(() => {
+            // Run AST in background starting in paused/stepping mode
+            pic.runAST(ast, breakpoints, true).finally(() => {
                 updateRunStateUI(false);
             });
             return;
@@ -418,20 +574,62 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    let lastUIState = null;
     function updateRunStateUI(running) {
         const isRunning = running !== undefined ? running : pic.isRunning;
-        btnRun.disabled = isRunning && !pic.isPaused;
-        btnPause.disabled = !isRunning;
-        btnPause.innerHTML = pic.isPaused ? '<span>▶</span> Pokračovať' : '<span>⏸</span> Pozastaviť';
+        const currentState = !isRunning ? 'stopped' : (pic.isPaused ? 'paused' : 'running');
+
+        // Trigger morph animation if state changed
+        if (lastUIState !== currentState && btnRun && btnStep) {
+            lastUIState = currentState;
+            btnRun.classList.remove('morph-anim');
+            btnStep.classList.remove('morph-anim');
+            void btnRun.offsetWidth; // trigger reflow
+            btnRun.classList.add('morph-anim');
+            btnStep.classList.add('morph-anim');
+        }
 
         if (!isRunning) {
+            // STOPPED STATE
+            btnRun.className = 'btn btn-success btn-toggle-state';
+            btnRun.innerHTML = '<span class="btn-icon">▶</span> <span class="btn-text">Spustiť</span>';
+            btnRun.title = 'Spustiť program';
+            btnRun.disabled = false;
+
+            btnStep.className = 'btn btn-outline btn-toggle-state';
+            btnStep.innerHTML = '<span class="btn-icon">⏭</span> <span class="btn-text">Krok</span>';
+            btnStep.title = 'Vykonať jeden krok / príkaz (Kláves F10)';
+            btnStep.disabled = false;
+
             statusPill.className = 'status-pill';
             statusText.textContent = 'Pripravený';
         } else if (pic.isPaused) {
+            // PAUSED STATE
+            btnRun.className = 'btn btn-danger btn-toggle-state';
+            btnRun.innerHTML = '<span class="btn-icon">⏹</span> <span class="btn-text">Zastaviť</span>';
+            btnRun.title = 'Zastaviť simuláciu a resetovať';
+            btnRun.disabled = false;
+
+            btnStep.className = 'btn btn-primary btn-toggle-state';
+            btnStep.innerHTML = '<span class="btn-icon">⏭</span> <span class="btn-text">Krok</span>';
+            btnStep.title = 'Vykonať ďalší krok (Kláves F10)';
+            btnStep.disabled = false;
+
             statusPill.className = 'status-pill paused';
-            statusText.textContent = `Pozastavené (Krok)`;
+            statusText.textContent = 'Pozastavené (Krok)';
             if (pic.currentLine) highlightExecutingLine(pic.currentLine, true);
         } else {
+            // RUNNING STATE
+            btnRun.className = 'btn btn-danger btn-toggle-state';
+            btnRun.innerHTML = '<span class="btn-icon">⏹</span> <span class="btn-text">Zastaviť</span>';
+            btnRun.title = 'Zastaviť simuláciu a resetovať registre';
+            btnRun.disabled = false;
+
+            btnStep.className = 'btn btn-warning btn-toggle-state';
+            btnStep.innerHTML = '<span class="btn-icon">⏸</span> <span class="btn-text">Pozastaviť</span>';
+            btnStep.title = 'Pozastaviť beh programu';
+            btnStep.disabled = false;
+
             statusPill.className = 'status-pill running';
             statusText.textContent = 'Program beží...';
         }
@@ -578,11 +776,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // Only if not focused on code editor or textarea
         if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
 
-        if (e.key === 'F5') {
-            e.preventDefault();
-            handleRun();
-            return;
-        }
         if (e.key === 'F10') {
             e.preventDefault();
             handleStep();
@@ -614,11 +807,33 @@ document.addEventListener('DOMContentLoaded', () => {
         addCompilerLog('🔄 Hardware MCLR Reset aktivovaný.', 'info');
     });
 
-    // 12. Connect Toolbar Buttons
-    btnRun.addEventListener('click', handleRun);
-    btnPause.addEventListener('click', handlePause);
-    btnStep.addEventListener('click', handleStep);
-    btnStop.addEventListener('click', handleStop);
+    // 12. Connect Toolbar Buttons (Dynamic 2-Button Toggle Control)
+    btnRun.addEventListener('click', () => {
+        if (pic.isRunning) {
+            handleStop();
+        } else {
+            handleRun();
+        }
+    });
+
+    btnStep.addEventListener('click', () => {
+        if (pic.isRunning && !pic.isPaused) {
+            handlePause();
+        } else {
+            handleStep();
+        }
+    });
+
+    // Clicking status pill when paused resumes execution
+    if (statusPill) {
+        statusPill.style.cursor = 'pointer';
+        statusPill.addEventListener('click', () => {
+            if (pic.isRunning && pic.isPaused) {
+                pic.resume();
+                updateRunStateUI();
+            }
+        });
+    }
 
     // Clear Console Logs
     const btnClearConsole = document.getElementById('btnClearConsole');
@@ -644,29 +859,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Activity Rail Quick Run
-    railBtnQuickRun.addEventListener('click', handleRun);
-
     // Activity Rail Tab Switching
     if (railBtnEditor) {
         railBtnEditor.addEventListener('click', () => {
             railBtnEditor.classList.add('active');
             if (railBtnLibrary) railBtnLibrary.classList.remove('active');
-            switchBottomTab('tabConsole');
+            if (helpModal) helpModal.classList.remove('open');
+            if (libraryModal) libraryModal.classList.remove('open');
             if (editor) editor.focus();
-        });
-    }
-
-    if (railBtnLibrary) {
-        railBtnLibrary.addEventListener('click', () => {
-            railBtnLibrary.classList.add('active');
-            if (railBtnEditor) railBtnEditor.classList.remove('active');
-            switchBottomTab('tabLibrary');
         });
     }
 
     if (railBtnSettings) {
         railBtnSettings.addEventListener('click', () => {
+            if (libraryModal) libraryModal.classList.remove('open');
+            if (railBtnLibrary) railBtnLibrary.classList.remove('active');
             helpModal.classList.add('open');
         });
     }
@@ -678,6 +885,195 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.target === helpModal) helpModal.classList.remove('open');
         });
     }
+
+    // 12b. Program & Function Library Modal Logic
+    if (!selectedLibProgram && typeof PIC_PROGRAM_LIBRARY !== 'undefined' && PIC_PROGRAM_LIBRARY.length > 0) {
+        selectedLibProgram = PIC_PROGRAM_LIBRARY[0];
+    }
+
+    function getOrInitLibraryEditor() {
+        if (!libraryCodeViewerContainer) return null;
+        if (!libraryEditor && typeof CodeMirror !== 'undefined') {
+            const currentAppTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const savedEditorTheme = localStorage.getItem('prm_editor_theme') || 'auto';
+            let resolved = savedEditorTheme;
+            if (savedEditorTheme === 'auto') {
+                resolved = (currentAppTheme === 'dark') ? 'vscode-dark' : 'vscode-light';
+            }
+            libraryEditor = CodeMirror(libraryCodeViewerContainer, {
+                mode: (CodeMirror.mimeModes && CodeMirror.mimeModes['text/x-pic-c']) ? 'text/x-pic-c' : 'text/x-csrc',
+                theme: resolved,
+                lineNumbers: true,
+                readOnly: true,
+                indentUnit: 4,
+                tabSize: 4
+            });
+        }
+        return libraryEditor;
+    }
+
+    function renderLibraryItems(filterText = '') {
+        if (!libraryItemsList || typeof PIC_PROGRAM_LIBRARY === 'undefined') return;
+        libraryItemsList.innerHTML = '';
+        const search = filterText.toLowerCase().trim();
+
+        const filtered = PIC_PROGRAM_LIBRARY.filter(p => {
+            if (!search) return true;
+            return p.name.toLowerCase().includes(search) ||
+                   p.desc.toLowerCase().includes(search) ||
+                   (p.category && p.category.toLowerCase().includes(search)) ||
+                   (p.tag && p.tag.toLowerCase().includes(search));
+        });
+
+        if (filtered.length === 0) {
+            libraryItemsList.innerHTML = `
+                <div style="padding: 24px 12px; text-align: center; color: var(--text-secondary); font-size: 12px;">
+                    Nenašli sa žiadne programy zodpovedajúce hľadaniu.
+                </div>
+            `;
+            return;
+        }
+
+        filtered.forEach(p => {
+            const itemCard = document.createElement('div');
+            itemCard.className = `lib-item-card ${selectedLibProgram && selectedLibProgram.id === p.id ? 'active' : ''}`;
+            itemCard.setAttribute('data-id', p.id);
+            itemCard.innerHTML = `
+                <div class="lib-item-title-row">
+                    <span class="lib-item-name">
+                        <span style="font-size: 14px; line-height: 1; flex-shrink: 0;">${p.icon || '📄'}</span>
+                        <span style="flex: 1; text-align: left;">${p.name}</span>
+                    </span>
+                </div>
+                <div class="lib-item-desc">${p.desc}</div>
+            `;
+
+            itemCard.addEventListener('click', () => {
+                selectLibraryProgram(p);
+            });
+
+            libraryItemsList.appendChild(itemCard);
+        });
+    }
+
+    function selectLibraryProgram(p) {
+        selectedLibProgram = p;
+
+        if (libraryItemsList) {
+            const cards = libraryItemsList.querySelectorAll('.lib-item-card');
+            cards.forEach(card => {
+                if (card.getAttribute('data-id') === p.id) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+        }
+
+        if (libDetailTitle) libDetailTitle.textContent = `${p.icon || '📄'} ${p.name}`;
+        if (libDetailDesc) libDetailDesc.textContent = p.desc;
+        if (libDetailBadge) libDetailBadge.textContent = p.tag || 'XC8';
+
+        const ed = getOrInitLibraryEditor();
+        if (ed) {
+            ed.setValue(p.code);
+            setTimeout(() => ed.refresh(), 20);
+        }
+    }
+
+    function openLibraryModal() {
+        if (!libraryModal) return;
+        libraryModal.classList.add('open');
+        if (railBtnLibrary) railBtnLibrary.classList.add('active');
+        if (railBtnEditor) railBtnEditor.classList.remove('active');
+
+        renderLibraryItems(librarySearchInput ? librarySearchInput.value : '');
+
+        if (!selectedLibProgram && typeof PIC_PROGRAM_LIBRARY !== 'undefined' && PIC_PROGRAM_LIBRARY.length > 0) {
+            selectedLibProgram = PIC_PROGRAM_LIBRARY[0];
+        }
+
+        if (selectedLibProgram) {
+            selectLibraryProgram(selectedLibProgram);
+        }
+
+        const ed = getOrInitLibraryEditor();
+        setTimeout(() => {
+            if (ed) ed.refresh();
+        }, 50);
+    }
+
+    function closeLibraryModal() {
+        if (!libraryModal) return;
+        libraryModal.classList.remove('open');
+        if (railBtnLibrary) railBtnLibrary.classList.remove('active');
+        if (railBtnEditor) railBtnEditor.classList.add('active');
+    }
+
+    if (railBtnLibrary) {
+        railBtnLibrary.addEventListener('click', () => {
+            if (helpModal) helpModal.classList.remove('open');
+            openLibraryModal();
+        });
+    }
+
+    if (btnCloseLibraryModal) {
+        btnCloseLibraryModal.addEventListener('click', closeLibraryModal);
+    }
+
+    if (btnDismissLibraryModal) {
+        btnDismissLibraryModal.addEventListener('click', closeLibraryModal);
+    }
+
+    if (libraryModal) {
+        libraryModal.addEventListener('click', (e) => {
+            if (e.target === libraryModal) closeLibraryModal();
+        });
+    }
+
+    if (librarySearchInput) {
+        librarySearchInput.addEventListener('input', (e) => {
+            renderLibraryItems(e.target.value);
+        });
+    }
+
+    if (btnLoadLibCode) {
+        btnLoadLibCode.addEventListener('click', () => {
+            if (selectedLibProgram && editor) {
+                editor.setValue(selectedLibProgram.code);
+                clearErrors();
+                closeLibraryModal();
+                editor.focus();
+                addCompilerLog(`Program "${selectedLibProgram.name}" bol úspešne nahraný do editora.`, 'success');
+            }
+        });
+    }
+
+    if (btnCopyLibCode) {
+        btnCopyLibCode.addEventListener('click', () => {
+            if (selectedLibProgram) {
+                navigator.clipboard.writeText(selectedLibProgram.code).then(() => {
+                    const originalText = btnCopyLibCodeText ? btnCopyLibCodeText.textContent : 'Kopírovať';
+                    if (btnCopyLibCodeText) btnCopyLibCodeText.textContent = 'Skopírované! ✓';
+                    setTimeout(() => {
+                        if (btnCopyLibCodeText) btnCopyLibCodeText.textContent = originalText;
+                    }, 1800);
+                });
+            }
+        });
+    }
+
+    // Escape closes open modals
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (libraryModal && libraryModal.classList.contains('open')) {
+                closeLibraryModal();
+            }
+            if (helpModal && helpModal.classList.contains('open')) {
+                helpModal.classList.remove('open');
+            }
+        }
+    });
 
     // 13. Preset & Template Actions
     if (btnResetTemplate) {

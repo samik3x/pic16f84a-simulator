@@ -65,6 +65,52 @@ void main(void) {
 
 const EXAMPLES = [
     {
+        id: 'kocka',
+        title: 'Kocka s tlačidlom TL1 (Náhoda)',
+        code: `// CONFIG
+#pragma config FOSC = EXTRC
+#pragma config WDTE = OFF
+#pragma config PWRTE = ON
+#pragma config CP = OFF
+
+#define _XTAL_FREQ 4000000
+#include <xc.h>
+
+#define TL1 PORTAbits.RA0
+
+int i;
+int nahoda = 0;
+char kocka[8] = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80};
+ 
+void main(void) {
+    
+    TRISA = 0x01;
+    TRISB = 0x00;
+    PORTB = 0x00;
+
+    while (1) {
+        if (TL1) {
+            while (TL1) {
+                PORTB = 0xff;
+                __delay_ms(200);
+                nahoda = (nahoda + 1) % 8;
+            }
+            for(i = 0; i < 3; i++){
+                PORTB = kocka[nahoda];
+                __delay_ms(50);
+                PORTB = 0x00;
+                __delay_ms(50);
+            }
+            PORTB = kocka[nahoda];
+        }
+    }
+    
+    return;
+}
+`,
+        desc: 'Keď držíme TL1 svietia všetky LEDky a prebieha miešanie. Po uvoľnení TL1 jedna z LEDiek 3-krát zabliká a zostane svietiť.'
+    },
+    {
         id: 'template',
         title: 'Predvolená šablóna (template.c)',
         code: TEMPLATE_C,
@@ -77,176 +123,143 @@ const EXAMPLES = [
         desc: 'Ukážka so všetkými príkazmi z commandy.c (TL1-TL5 definície, TRISA, TRISB, PORTB).'
     },
     {
-        id: 'blink',
-        title: 'Blikanie prvej LED diódy (Blink)',
+        id: 'svetelny_had',
+        title: 'Svetelný had',
         code: `// CONFIG
 #pragma config FOSC = EXTRC
 #pragma config WDTE = OFF
 #pragma config PWRTE = ON
 #pragma config CP = OFF
 
-#include <xc.h>
 #define _XTAL_FREQ 4000000
-
-void main(void) {
-    TRISB = 0x00; // PORTB ako výstupy
-    PORTB = 0x00; // Všetky LED zhasnuté
-
-    while (1) {
-        PORTBbits.RB0 = 1; // Rozsvieť LED 1 (RB0)
-        __delay_ms(500);
-
-        PORTBbits.RB0 = 0; // Zhasni LED 1
-        __delay_ms(500);
-    }
-
-    return;
-}
-`,
-        desc: 'Jednoduché periodické blikanie LED 1 v polsekundovom intervale.'
-    },
-    {
-        id: 'chaser',
-        title: 'Bežiace svetlo (Knight Rider)',
-        code: `// CONFIG
-#pragma config FOSC = EXTRC
-#pragma config WDTE = OFF
-#pragma config PWRTE = ON
-#pragma config CP = OFF
-
 #include <xc.h>
-#define _XTAL_FREQ 4000000
-
-void main(void) {
-    TRISB = 0x00; // Všetkých 8 LED ako výstupy
-    PORTB = 0x00;
-
-    while (1) {
-        // Beh zľava doprava: LED 1 -> LED 8
-        for (int i = 0; i < 8; i++) {
-            PORTB = (1 << i);
-            __delay_ms(150);
-        }
-
-        // Beh sprava doľava: LED 7 -> LED 2
-        for (int i = 6; i >= 1; i--) {
-            PORTB = (1 << i);
-            __delay_ms(150);
-        }
-    }
-
-    return;
-}
-`,
-        desc: 'Svetelný efekt bežiaceho svetla z LED 1 po LED 8 a naspäť.'
-    },
-    {
-        id: 'counter',
-        title: 'Binárne počítadlo s tlačidlom TL1',
-        code: `// CONFIG
-#pragma config FOSC = EXTRC
-#pragma config WDTE = OFF
-#pragma config PWRTE = ON
-#pragma config CP = OFF
-
-#include <xc.h>
-#define _XTAL_FREQ 4000000
-
-#define TL1 PORTAbits.RA0
-#define TL5 PORTAbits.RA4
-
-void main(void) {
-    TRISA = 0x1F; // Vstupy pre tlačidlá
-    TRISB = 0x00; // Výstupy pre 8 LED diód
-    PORTB = 0x00;
-
-    unsigned char counter = 0;
-
-    while (1) {
-        // Tlačidlo TL1 pripočíta 1
-        if (TL1 == 1) {
-            counter++;
-            PORTB = counter;
-            while (TL1 == 1); // Počkaj na pustenie tlačidla
-            __delay_ms(50);   // Ošetrenie zákmitov (debounce)
-        }
-
-        // Tlačidlo TL5 vynuluje počítadlo
-        if (TL5 == 1) {
-            counter = 0;
-            PORTB = 0;
-            while (TL5 == 1);
-            __delay_ms(50);
-        }
-    }
-
-    return;
-}
-`,
-        desc: '8-bitové binárne počítadlo na LED diódach (0-255) ovládané tlačidlom TL1, reset tlačidlom TL5.'
-    },
-    {
-        id: 'toggle_button',
-        title: 'Prepínanie LEDky stlačením TL1',
-        code: `// CONFIG
-#pragma config FOSC = EXTRC
-#pragma config WDTE = OFF
-#pragma config PWRTE = ON
-#pragma config CP = OFF
-
-#include <xc.h>
-#define _XTAL_FREQ 4000000
 
 #define TL1 PORTAbits.RA0
 
+int i;
+int nahoda = 0;
+char had[8] = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80};
+
 void main(void) {
-    TRISA = 0x1F;
+    TRISA = 0x01;
     TRISB = 0x00;
     PORTB = 0x00;
 
     while (1) {
-        if (TL1 == 1) {
-            PORTBbits.RB0 ^= 1; // Invertuj stav LED 1 (0 -> 1, 1 -> 0)
-            while (TL1 == 1);   // Počkaj na uvoľnenie TL1
-            __delay_ms(100);    // Debounce
+        if (TL1) {
+            while (TL1) {
+                PORTB = had[nahoda];
+                __delay_ms(50);
+                nahoda = (nahoda + 1) % 8;
+            }
+            for (i = 0; i < 3; i++) {
+                PORTB = had[nahoda];
+                __delay_ms(50);
+                PORTB = 0x00;
+                __delay_ms(50);
+            }
+            PORTB = had[nahoda];
         }
     }
-
     return;
 }
 `,
-        desc: 'Každé stlačenie TL1 prepne stav LED 1 (zapne alebo vypne).'
+        desc: 'Pri držaní TL1 svetlo rotuje cez diódy LED 1 až LED 8. Po uvoľnení TL1 vybraná LEDka 3-krát zabliká a zostane svietiť.'
     },
     {
-        id: 'array_led',
-        title: 'Sekvencia cez pole (int led[8])',
+        id: 'kocka_hb_db',
+        title: 'Program kocka horný bit a dolný bit',
         code: `// CONFIG
-#pragma config FOSC = EXTRC
-#pragma config WDTE = OFF
-#pragma config PWRTE = ON
-#pragma config CP = OFF
+#pragma config FOSC = EXTRC     // Oscillator Selection bits (RC oscillator)
+#pragma config WDTE = OFF       // Watchdog Timer (WDT disabled)
+#pragma config PWRTE = ON       // Power-up Timer Enable bit (Power-up Timer is enabled)
+#pragma config CP = OFF         // Code Protection bit (Code protection disabled)
 
-#include <xc.h>
 #define _XTAL_FREQ 4000000
+#include <xc.h>
+
+#define TL1 PORTAbits.RA0
+#define TL2 PORTAbits.RA1
+
+int i;
+int nahoda = 0;
+int nahoda2 = 0;
+char kockaDB[6] = {0x01, 0x02, 0x03, 0x04, 0x05, 0x06};
+char kockaHB[6] = {0x10, 0x20, 0x30, 0x40, 0x50, 0x60};
+char vysledokDB = 0;
+char vysledokHB = 0;
 
 void main(void) {
-    TRISB = 0x00; // PORTB ako výstupy
-    PORTB = 0x00; // Všetky LED zhasnuté
-
-    // Pole bitových masiek pre každú z 8 LED diód
-    int led[8] = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80};
+    TRISA = 0x03;
+    TRISB = 0x00;
+    PORTB = 0x00;
 
     while (1) {
-        for (int i = 0; i < 8; i++) {
-            PORTB = led[i]; // Rozsvieť LED podľa indexu v poli
-            __delay_ms(200);
+        if (TL1) {
+            while (TL1) {
+                PORTB = vysledokHB | 0x0f;
+                nahoda = (nahoda + 1) % 6;
+                __delay_ms(20);
+            }
+            for (i = 0; i < 3; i++) {
+                PORTB = vysledokHB | kockaDB[nahoda];
+                __delay_ms(200);
+                PORTB = vysledokHB;
+                __delay_ms(200);
+            }
+            vysledokDB = kockaDB[nahoda];
+            PORTB = vysledokDB | vysledokHB;
+        }
+
+        if (TL2) {
+            while (TL2) {
+                PORTB = 0xf0 | vysledokDB;
+                nahoda2 = (nahoda2 + 1) % 6;
+                __delay_ms(20);
+            }
+            for (i = 0; i < 3; i++) {
+                PORTB = kockaHB[nahoda2] | vysledokDB;
+                __delay_ms(200);
+                PORTB = vysledokDB;
+                __delay_ms(200);
+            }
+            vysledokHB = kockaHB[nahoda2];
+            PORTB = vysledokHB | vysledokDB;
         }
     }
-
     return;
 }
 `,
-        desc: 'Rozsvecovanie LED diód pomocou inicializovaného poľa masiek int led[8] = {...}.'
+        desc: 'Dvojitá kocka: TL1 mieša dolné bity (LED 1–4, hodnoty 1–6), TL2 mieša horné bity (LED 5–8, hodnoty 1–6). Výsledné polovičky sa spájajú pomocou bitového OR a svietia spolu na PORTB.'
+    },
+    {
+        id: 'reset',
+        title: 'Program na vyresetovanie',
+        code: `// CONFIG
+#pragma config FOSC = EXTRC     // Oscillator Selection bits (RC oscillator)
+#pragma config WDTE = OFF       // Watchdog Timer (WDT disabled)
+#pragma config PWRTE = ON       // Power-up Timer Enable bit (Power-up Timer is enabled)
+#pragma config CP = OFF         // Code Protection bit (Code protection disabled)
+
+#define _XTAL_FREQ 4000000
+#include <xc.h>
+
+#define TL1 PORTAbits.RA0
+
+void main(void) {
+    TRISA = 0x01;
+    TRISB = 0x00;
+    PORTB = 0x00;
+
+    while (1) {
+        if (TL1) {
+            PORTB = 0x00;
+        }
+    }
+    return;
+}
+`,
+        desc: 'Po stlačení tlačidla TL1 sa vynuluje výstup PORTB a zhasnú sa všetky svietiace LED diódy.'
     }
 ];
 

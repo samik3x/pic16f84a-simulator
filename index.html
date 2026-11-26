@@ -240,13 +240,13 @@
                 <span>&lt;/&gt;</span>
                 <span class="tooltip">Editor C kódu</span>
             </button>
-            <button id="railBtnQuickRun" class="rail-btn" title="Rýchle spustenie programu">
-                <span style="color: #10b981;">▶</span>
-                <span class="tooltip">Spustiť program (F5)</span>
-            </button>
             <button id="railBtnSettings" class="rail-btn" title="Nastavenia a klávesové skratky">
                 <span>⚙️</span>
                 <span class="tooltip">Nastavenia & Nápoveda</span>
+            </button>
+            <button id="railBtnLibrary" class="rail-btn" title="Knižnica programov a funkcií">
+                <span>📚</span>
+                <span class="tooltip">Knižnica programov</span>
             </button>
         </nav>
 
@@ -255,17 +255,13 @@
             <!-- Toolbar for Code Execution -->
             <div class="editor-toolbar">
                 <div class="toolbar-group">
-                    <button id="btnRun" class="btn btn-success" title="Spustiť program (Kláves F5)">
-                        <span>▶</span> Spustiť
+                    <button id="btnRun" class="btn btn-success btn-toggle-state" title="Spustiť program">
+                        <span class="btn-icon">▶</span>
+                        <span class="btn-text">Spustiť</span>
                     </button>
-                    <button id="btnPause" class="btn btn-outline" title="Pozastaviť beh programu" disabled>
-                        <span>⏸</span> Pozastaviť
-                    </button>
-                    <button id="btnStep" class="btn btn-outline" title="Vykonať jeden krok / príkaz (Kláves F10)">
-                        <span>⏭</span> Krok
-                    </button>
-                    <button id="btnStop" class="btn btn-danger" title="Zastaviť simuláciu a resetovať registre">
-                        <span>⏹</span> Zastaviť
+                    <button id="btnStep" class="btn btn-outline btn-toggle-state" title="Vykonať jeden krok (Kláves F10)">
+                        <span class="btn-icon">⏭</span>
+                        <span class="btn-text">Krok</span>
                     </button>
                 </div>
 
@@ -389,15 +385,228 @@
                 <button id="btnCloseHelpModal" class="btn btn-outline btn-sm">✕</button>
             </div>
             <div class="modal-body">
-                <h4 style="margin-bottom: 6px;">Vzhľad & Pozadie simulátora:</h4>
-                <div class="modal-settings-box">
+                <h4 style="margin-bottom: 6px;">Vzhľad &amp; Nastavenia editora:</h4>
+                <div class="modal-settings-box" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 14px;">
                     <div style="display: flex; flex-direction: column; gap: 4px;">
-                        <span style="font-size: 11px; font-weight: 600;">Motív pozadia:</span>
-                        <select id="modalThemeSelector" class="select-control" style="max-width: 260px;">
+                        <span style="font-size: 11px; font-weight: 600;">Motív pozadia simulátora:</span>
+                        <select id="modalThemeSelector" class="select-control">
                             <option value="light">Svetlý režim</option>
                             <option value="dark">Tmavý režim</option>
                             <option value="system">Podľa systému</option>
                         </select>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span style="font-size: 11px; font-weight: 600;">Farebný motív kódu (Editor):</span>
+                        <select id="modalEditorThemeSelector" class="select-control">
+                            <option value="auto">Automaticky (podľa pozadia)</option>
+                            <option value="vscode-dark">VS Code Tmavý (Moderný &amp; Prehľadný)</option>
+                            <option value="monokai">Monokai (Pestré farby, vysoký kontrast)</option>
+                            <option value="one-dark">One Dark Pro (Elegantný)</option>
+                            <option value="dracula">Dracula (Fialovo-tmavý)</option>
+                            <option value="github-dark">GitHub Tmavý</option>
+                            <option value="solarized-dark">Solarized Tmavý (Šetrný k očiam)</option>
+                            <option value="vscode-light">VS Code Svetlý (Čistý &amp; Prehľadný)</option>
+                            <option value="github-light">GitHub Svetlý (Klasický)</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span style="font-size: 11px; font-weight: 600;">Veľkosť písma editora:</span>
+                        <select id="modalFontSizeSelector" class="select-control">
+                            <option value="12">12 px (Menšie)</option>
+                            <option value="13.5" selected>13.5 px (Predvolené)</option>
+                            <option value="15">15 px (Väčšie / Prehľadnejšie)</option>
+                            <option value="16.5">16.5 px (Veľké)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Theme Gallery Overview & Live Preview -->
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; margin-bottom: 8px;">
+                    <h4 style="margin: 0; font-size: 13.5px;">Prehľad motívov kódu:</h4>
+                    <span style="font-size: 11px; color: var(--text-secondary);">Kliknutím na kartu okamžite prepnete motív</span>
+                </div>
+
+                <div id="themeCardsGrid" class="theme-cards-grid">
+                    <div class="theme-card" data-theme-id="auto">
+                        <div class="theme-card-header">
+                            <span class="theme-card-name">Automaticky</span>
+                            <div style="display: flex; align-items: center; gap: 4px;">
+                                <span class="theme-card-check">✓</span>
+                                <span class="theme-badge theme-badge-auto">Auto</span>
+                            </div>
+                        </div>
+                        <div class="theme-card-palette">
+                            <span class="palette-swatch" style="background: linear-gradient(135deg, #ffffff 50%, #1e1e1e 50%); border: 1px solid #777;" title="Podľa systému"></span>
+                            <span class="palette-dot" style="background: #c586c0;" title="Kľúčové slová"></span>
+                            <span class="palette-dot" style="background: #4ec9b0;" title="Registre / Typy"></span>
+                            <span class="palette-dot" style="background: #ce9178;" title="Reťazce"></span>
+                            <span class="palette-dot" style="background: #b5cea8;" title="Čísla"></span>
+                        </div>
+                    </div>
+
+                    <div class="theme-card" data-theme-id="vscode-dark">
+                        <div class="theme-card-header">
+                            <span class="theme-card-name">VS Code Tmavý</span>
+                            <div style="display: flex; align-items: center; gap: 4px;">
+                                <span class="theme-card-check">✓</span>
+                                <span class="theme-badge theme-badge-dark">Tmavý</span>
+                            </div>
+                        </div>
+                        <div class="theme-card-palette">
+                            <span class="palette-swatch" style="background: #1e1e1e;" title="Pozadie: #1e1e1e"></span>
+                            <span class="palette-dot" style="background: #c586c0;" title="Kľúčové slová"></span>
+                            <span class="palette-dot" style="background: #4ec9b0;" title="Registre / Typy"></span>
+                            <span class="palette-dot" style="background: #ce9178;" title="Reťazce"></span>
+                            <span class="palette-dot" style="background: #b5cea8;" title="Čísla"></span>
+                        </div>
+                    </div>
+
+                    <div class="theme-card" data-theme-id="monokai">
+                        <div class="theme-card-header">
+                            <span class="theme-card-name">Monokai Pro</span>
+                            <div style="display: flex; align-items: center; gap: 4px;">
+                                <span class="theme-card-check">✓</span>
+                                <span class="theme-badge theme-badge-dark">Tmavý</span>
+                            </div>
+                        </div>
+                        <div class="theme-card-palette">
+                            <span class="palette-swatch" style="background: #272822;" title="Pozadie: #272822"></span>
+                            <span class="palette-dot" style="background: #f92672;" title="Kľúčové slová"></span>
+                            <span class="palette-dot" style="background: #fd971f;" title="Registre"></span>
+                            <span class="palette-dot" style="background: #e6db74;" title="Reťazce"></span>
+                            <span class="palette-dot" style="background: #ae81ff;" title="Čísla"></span>
+                        </div>
+                    </div>
+
+                    <div class="theme-card" data-theme-id="one-dark">
+                        <div class="theme-card-header">
+                            <span class="theme-card-name">One Dark Pro</span>
+                            <div style="display: flex; align-items: center; gap: 4px;">
+                                <span class="theme-card-check">✓</span>
+                                <span class="theme-badge theme-badge-dark">Tmavý</span>
+                            </div>
+                        </div>
+                        <div class="theme-card-palette">
+                            <span class="palette-swatch" style="background: #282c34;" title="Pozadie: #282c34"></span>
+                            <span class="palette-dot" style="background: #c678dd;" title="Kľúčové slová"></span>
+                            <span class="palette-dot" style="background: #e5c07b;" title="Registre / Typy"></span>
+                            <span class="palette-dot" style="background: #98c379;" title="Reťazce"></span>
+                            <span class="palette-dot" style="background: #d19a66;" title="Čísla"></span>
+                        </div>
+                    </div>
+
+                    <div class="theme-card" data-theme-id="dracula">
+                        <div class="theme-card-header">
+                            <span class="theme-card-name">Dracula</span>
+                            <div style="display: flex; align-items: center; gap: 4px;">
+                                <span class="theme-card-check">✓</span>
+                                <span class="theme-badge theme-badge-dark">Tmavý</span>
+                            </div>
+                        </div>
+                        <div class="theme-card-palette">
+                            <span class="palette-swatch" style="background: #282a36;" title="Pozadie: #282a36"></span>
+                            <span class="palette-dot" style="background: #ff79c6;" title="Kľúčové slová"></span>
+                            <span class="palette-dot" style="background: #8be9fd;" title="Registre / Typy"></span>
+                            <span class="palette-dot" style="background: #f1fa8c;" title="Reťazce"></span>
+                            <span class="palette-dot" style="background: #bd93f9;" title="Čísla"></span>
+                        </div>
+                    </div>
+
+                    <div class="theme-card" data-theme-id="github-dark">
+                        <div class="theme-card-header">
+                            <span class="theme-card-name">GitHub Tmavý</span>
+                            <div style="display: flex; align-items: center; gap: 4px;">
+                                <span class="theme-card-check">✓</span>
+                                <span class="theme-badge theme-badge-dark">Tmavý</span>
+                            </div>
+                        </div>
+                        <div class="theme-card-palette">
+                            <span class="palette-swatch" style="background: #0d1117;" title="Pozadie: #0d1117"></span>
+                            <span class="palette-dot" style="background: #ff7b72;" title="Kľúčové slová"></span>
+                            <span class="palette-dot" style="background: #79c0ff;" title="Premenné / Registre"></span>
+                            <span class="palette-dot" style="background: #a5d6ff;" title="Reťazce"></span>
+                            <span class="palette-dot" style="background: #d2a8ff;" title="Čísla"></span>
+                        </div>
+                    </div>
+
+                    <div class="theme-card" data-theme-id="solarized-dark">
+                        <div class="theme-card-header">
+                            <span class="theme-card-name">Solarized Tmavý</span>
+                            <div style="display: flex; align-items: center; gap: 4px;">
+                                <span class="theme-card-check">✓</span>
+                                <span class="theme-badge theme-badge-dark">Tmavý</span>
+                            </div>
+                        </div>
+                        <div class="theme-card-palette">
+                            <span class="palette-swatch" style="background: #002b36;" title="Pozadie: #002b36"></span>
+                            <span class="palette-dot" style="background: #859900;" title="Kľúčové slová"></span>
+                            <span class="palette-dot" style="background: #b58900;" title="Registre / Typy"></span>
+                            <span class="palette-dot" style="background: #2aa198;" title="Reťazce"></span>
+                            <span class="palette-dot" style="background: #d33682;" title="Čísla"></span>
+                        </div>
+                    </div>
+
+                    <div class="theme-card" data-theme-id="vscode-light">
+                        <div class="theme-card-header">
+                            <span class="theme-card-name">VS Code Svetlý</span>
+                            <div style="display: flex; align-items: center; gap: 4px;">
+                                <span class="theme-card-check">✓</span>
+                                <span class="theme-badge theme-badge-light">Svetlý</span>
+                            </div>
+                        </div>
+                        <div class="theme-card-palette">
+                            <span class="palette-swatch" style="background: #ffffff; border: 1px solid #cbd5e1;" title="Pozadie: #ffffff"></span>
+                            <span class="palette-dot" style="background: #af00db;" title="Kľúčové slová"></span>
+                            <span class="palette-dot" style="background: #267f99;" title="Registre / Typy"></span>
+                            <span class="palette-dot" style="background: #a31515;" title="Reťazce"></span>
+                            <span class="palette-dot" style="background: #098658;" title="Čísla"></span>
+                        </div>
+                    </div>
+
+                    <div class="theme-card" data-theme-id="github-light">
+                        <div class="theme-card-header">
+                            <span class="theme-card-name">GitHub Svetlý</span>
+                            <div style="display: flex; align-items: center; gap: 4px;">
+                                <span class="theme-card-check">✓</span>
+                                <span class="theme-badge theme-badge-light">Svetlý</span>
+                            </div>
+                        </div>
+                        <div class="theme-card-palette">
+                            <span class="palette-swatch" style="background: #ffffff; border: 1px solid #cbd5e1;" title="Pozadie: #ffffff"></span>
+                            <span class="palette-dot" style="background: #cf222e;" title="Kľúčové slová"></span>
+                            <span class="palette-dot" style="background: #8250df;" title="Funkcie"></span>
+                            <span class="palette-dot" style="background: #0a3069;" title="Reťazce"></span>
+                            <span class="palette-dot" style="background: #0550ae;" title="Čísla"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Syntax Highlighting Preview Box -->
+                <div class="theme-preview-wrapper" style="margin-bottom: 18px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary);">
+                            Ukážka zvýraznenia syntaxe v reálnom čase:
+                        </span>
+                        <span id="themePreviewLabel" style="font-size: 11.5px; font-weight: 700; color: var(--accent-primary);">VS Code Tmavý</span>
+                    </div>
+                    <div id="themePreviewBox" class="theme-preview-box CodeMirror cm-s-vscode-dark">
+                        <div class="theme-preview-code-inner">
+                            <div class="preview-line"><span class="preview-ln">1</span><span class="preview-code"><span class="cm-comment">// Program pre PIC16F84A &amp; XC8</span></span></div>
+                            <div class="preview-line"><span class="preview-ln">2</span><span class="preview-code"><span class="cm-meta">#pragma config FOSC = XT, WDTE = OFF</span></span></div>
+                            <div class="preview-line"><span class="preview-ln">3</span><span class="preview-code"><span class="cm-keyword">#define</span> <span class="cm-def">TL1</span> <span class="cm-variable">PORTAbits</span>.<span class="cm-variable-2">RA0</span></span></div>
+                            <div class="preview-line"><span class="preview-ln">4</span><span class="preview-code"><span class="cm-type">void</span> <span class="cm-def">main</span>(<span class="cm-type">void</span>) {</span></div>
+                            <div class="preview-line"><span class="preview-ln">5</span><span class="preview-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm-variable">TRISB</span> <span class="cm-operator">=</span> <span class="cm-number">0x00</span>; <span class="cm-comment">// PORTB výstup pre LED</span></span></div>
+                            <div class="preview-line"><span class="preview-ln">6</span><span class="preview-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm-variable">PORTB</span> <span class="cm-operator">=</span> <span class="cm-number">0x55</span>;</span></div>
+                            <div class="preview-line"><span class="preview-ln">7</span><span class="preview-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm-keyword">while</span> (<span class="cm-number">1</span>) {</span></div>
+                            <div class="preview-line"><span class="preview-ln">8</span><span class="preview-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm-keyword">if</span> (<span class="cm-variable">TL1</span> <span class="cm-operator">==</span> <span class="cm-number">1</span>) {</span></div>
+                            <div class="preview-line"><span class="preview-ln">9</span><span class="preview-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm-variable">PORTB</span> <span class="cm-operator">=</span> <span class="cm-number">0xFF</span>; <span class="cm-comment">// Rozsvieti všetky LED</span></span></div>
+                            <div class="preview-line"><span class="preview-ln">10</span><span class="preview-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm-builtin">__delay_ms</span>(<span class="cm-number">200</span>);</span></div>
+                            <div class="preview-line"><span class="preview-ln">11</span><span class="preview-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+                            <div class="preview-line"><span class="preview-ln">12</span><span class="preview-code">&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+                            <div class="preview-line"><span class="preview-ln">13</span><span class="preview-code">}</span></div>
+                        </div>
                     </div>
                 </div>
 
@@ -413,8 +622,9 @@
 
                 <h4 style="margin-bottom: 6px;">Ovládanie simulácie:</h4>
                 <ul style="margin-left: 20px; margin-bottom: 14px;">
-                    <li><strong>F5</strong>: Spustiť program / Kompilovať</li>
+                    <li><strong>F5</strong>: Obnovenie (reload/reset) celej stránky v prehliadači</li>
                     <li><strong>F10</strong>: Vykonanie jedného kroku (Krokovať)</li>
+                    <li><strong>Tab</strong>: Odsadenie kódu (4 medzery)</li>
                     <li><strong>Kliknutie na číslo riadku</strong>: Nastavenie bodu prerušenia (Breakpoint 🔴)</li>
                 </ul>
 
@@ -429,6 +639,68 @@
                     Autor: Samuel Snopko | III.D | SPST
                 </span>
                 <button id="btnDismissHelpModal" class="btn btn-primary btn-sm">Rozumiem</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Library Programs & Functions Modal Dialog (Popup Window) -->
+    <div id="libraryModal" class="modal-overlay">
+        <div class="modal-dialog library-modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 18px;">📚</span>
+                    <span>Knižnica programov a funkcií</span>
+                    <span class="lib-header-badge">PIC16F84A &amp; XC8</span>
+                </div>
+                <button id="btnCloseLibraryModal" class="btn btn-outline btn-sm">✕</button>
+            </div>
+            
+            <div class="library-modal-body">
+                <!-- Left Sidebar: Program & Function Items ("FUNKCIE AKO HAD") -->
+                <aside class="library-sidebar">
+                    <div class="library-search-box">
+                        <input type="text" id="librarySearchInput" class="library-search-input" placeholder="Hľadať funkciu / program...">
+                    </div>
+                    <div class="library-items-list" id="libraryItemsList">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </aside>
+
+                <!-- Right Main Content: Code Preview & Details ("ZOBRAZENÝ PROGRAM") -->
+                <main class="library-content">
+                    <div class="library-content-header">
+                        <div class="library-content-meta">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 3px;">
+                                <h3 id="libDetailTitle" class="lib-detail-title">Had / Bežiace svetlo (Knight Rider)</h3>
+                                <span id="libDetailBadge" class="lib-item-tag">Had</span>
+                            </div>
+                            <p id="libDetailDesc" class="lib-detail-desc">Svetelný efekt bežiaceho hada z LED 1 po LED 8 a naspäť s oneskorením 150 ms.</p>
+                        </div>
+                        <div class="library-content-actions">
+                            <button id="btnCopyLibCode" class="btn btn-outline btn-sm" title="Skopírovať kód do schránky">
+                                <span>📋</span>
+                                <span id="btnCopyLibCodeText">Kopírovať</span>
+                            </button>
+                            <button id="btnLoadLibCode" class="btn btn-primary btn-sm" title="Nahrať tento program do editora">
+                                <span>📥</span>
+                                <span>Nahrať do editora</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Code Viewer Container -->
+                    <div class="library-code-container" id="libraryCodeViewerContainer">
+                        <!-- CodeMirror instance created in app.js -->
+                    </div>
+                </main>
+            </div>
+
+            <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 18px;">
+                <span id="libToastMsg" style="font-size: 12px; color: #16a34a; font-weight: 600; display: none;"></span>
+                <span style="font-size: 11.5px; color: var(--text-secondary); margin-left: auto; margin-right: 12px;">
+                    Vyberte program vľavo a kliknite na <strong>[Nahrať do editora]</strong> pre spustenie v simulátore.
+                </span>
+                <button id="btnDismissLibraryModal" class="btn btn-outline btn-sm">Zavrieť</button>
             </div>
         </div>
     </div>
