@@ -29,13 +29,13 @@
         <div class="header-actions">
             <!-- Tlačidlá vpravo hore -->
             <button id="btnResetTemplate" class="btn btn-outline btn-sm" title="Obnoviť kód na pôvodný template.c">
-                ↺ template.c
+                <span class="btn-icon">↺</span> <span class="btn-label">template.c</span>
             </button>
             <button id="btnCopyCode" class="btn btn-outline btn-sm" title="Kopírovať kód do schránky">
-                📋 Kopírovať
+                <span class="btn-icon">📋</span> <span class="btn-label">Kopírovať</span>
             </button>
             <button id="btnDownloadCode" class="btn btn-outline btn-sm" title="Stiahnuť súbor main.c">
-                📥 Stiahnuť .c
+                <span class="btn-icon">📥</span> <span class="btn-label">Stiahnuť .c</span>
             </button>
         </div>
     </header>
@@ -234,19 +234,27 @@
             </div>
         </aside>
 
-        <!-- Center Vertical Activity Rail (Matching User Sketch) -->
-        <nav class="activity-rail">
-            <button id="railBtnEditor" class="rail-btn active" title="Editor kódu">
-                <span>&lt;/&gt;</span>
-                <span class="tooltip">Editor C kódu</span>
+        <!-- Center Activity Rail (Vertical on Desktop, Bottom Bar on Mobile/Tablet) -->
+        <nav class="activity-rail" id="activityRail">
+            <button id="railBtnBoard" class="rail-btn" title="Vývojová doska">
+                <span class="rail-icon">⚡</span>
+                <span class="tooltip">Vývojová doska</span>
+                <span class="rail-label">Doska</span>
             </button>
-            <button id="railBtnSettings" class="rail-btn" title="Nastavenia a klávesové skratky">
-                <span>⚙️</span>
-                <span class="tooltip">Nastavenia & Nápoveda</span>
+            <button id="railBtnEditor" class="rail-btn active" title="Editor kódu">
+                <span class="rail-icon">&lt;/&gt;</span>
+                <span class="tooltip">Editor C kódu</span>
+                <span class="rail-label">Editor</span>
             </button>
             <button id="railBtnLibrary" class="rail-btn" title="Knižnica programov a funkcií">
-                <span>📚</span>
+                <span class="rail-icon">📚</span>
                 <span class="tooltip">Knižnica programov</span>
+                <span class="rail-label">Knižnica</span>
+            </button>
+            <button id="railBtnSettings" class="rail-btn" title="Nastavenia a klávesové skratky">
+                <span class="rail-icon">⚙️</span>
+                <span class="tooltip">Nastavenia & Nápoveda</span>
+                <span class="rail-label">Nastavenia</span>
             </button>
         </nav>
 

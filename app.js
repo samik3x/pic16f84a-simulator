@@ -126,9 +126,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorCountBadge = document.getElementById('errorCountBadge');
 
     // 4. Activity Rail Buttons & Modals
+    const railBtnBoard = document.getElementById('railBtnBoard');
     const railBtnEditor = document.getElementById('railBtnEditor');
     const railBtnSettings = document.getElementById('railBtnSettings');
     const railBtnLibrary = document.getElementById('railBtnLibrary');
+    const mainLayout = document.querySelector('.main-layout');
+    const hardwarePane = document.querySelector('.hardware-pane');
+    const editorPane = document.querySelector('.editor-pane');
     const helpModal = document.getElementById('helpModal');
     const btnCloseHelpModal = document.getElementById('btnCloseHelpModal');
     const btnDismissHelpModal = document.getElementById('btnDismissHelpModal');
@@ -859,14 +863,48 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Activity Rail Tab Switching
-    if (railBtnEditor) {
-        railBtnEditor.addEventListener('click', () => {
-            railBtnEditor.classList.add('active');
+    // Activity Rail Tab & View Switching (Mobile & Tablet Responsive)
+    function setMobileView(view) {
+        if (!mainLayout) return;
+        if (view === 'board') {
+            mainLayout.classList.remove('mobile-view-editor');
+            mainLayout.classList.add('mobile-view-board');
+            if (railBtnBoard) railBtnBoard.classList.add('active');
+            if (railBtnEditor) railBtnEditor.classList.remove('active');
+            if (hardwarePane) hardwarePane.scrollTop = 0;
+        } else {
+            mainLayout.classList.remove('mobile-view-board');
+            mainLayout.classList.add('mobile-view-editor');
+            if (railBtnEditor) railBtnEditor.classList.add('active');
+            if (railBtnBoard) railBtnBoard.classList.remove('active');
+            if (editor) {
+                setTimeout(() => editor.refresh(), 20);
+            }
+        }
+    }
+
+    if (railBtnBoard) {
+        railBtnBoard.addEventListener('click', () => {
+            setMobileView('board');
             if (railBtnLibrary) railBtnLibrary.classList.remove('active');
             if (helpModal) helpModal.classList.remove('open');
             if (libraryModal) libraryModal.classList.remove('open');
-            if (editor) editor.focus();
+            if (window.innerWidth > 900 && hardwarePane) {
+                hardwarePane.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    }
+
+    if (railBtnEditor) {
+        railBtnEditor.addEventListener('click', () => {
+            setMobileView('editor');
+            if (railBtnLibrary) railBtnLibrary.classList.remove('active');
+            if (helpModal) helpModal.classList.remove('open');
+            if (libraryModal) libraryModal.classList.remove('open');
+            if (editor) {
+                editor.focus();
+                setTimeout(() => editor.refresh(), 20);
+            }
         });
     }
 
@@ -878,13 +916,35 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    if (btnCloseHelpModal) btnCloseHelpModal.addEventListener('click', () => helpModal.classList.remove('open'));
-    if (btnDismissHelpModal) btnDismissHelpModal.addEventListener('click', () => helpModal.classList.remove('open'));
+    function closeHelpModal() {
+        if (helpModal) helpModal.classList.remove('open');
+        if (mainLayout && mainLayout.classList.contains('mobile-view-board')) {
+            if (railBtnBoard) railBtnBoard.classList.add('active');
+            if (railBtnEditor) railBtnEditor.classList.remove('active');
+        } else {
+            if (railBtnEditor) railBtnEditor.classList.add('active');
+            if (railBtnBoard) railBtnBoard.classList.remove('active');
+        }
+    }
+
+    if (btnCloseHelpModal) btnCloseHelpModal.addEventListener('click', closeHelpModal);
+    if (btnDismissHelpModal) btnDismissHelpModal.addEventListener('click', closeHelpModal);
     if (helpModal) {
         helpModal.addEventListener('click', (e) => {
-            if (e.target === helpModal) helpModal.classList.remove('open');
+            if (e.target === helpModal) closeHelpModal();
         });
     }
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 900) {
+            if (railBtnBoard) railBtnBoard.classList.remove('active');
+            if (railBtnEditor && (!railBtnLibrary || !railBtnLibrary.classList.contains('active'))) {
+                railBtnEditor.classList.add('active');
+            }
+        }
+        if (editor) editor.refresh();
+        if (typeof libraryEditor !== 'undefined' && libraryEditor) libraryEditor.refresh();
+    });
 
     // 12b. Program & Function Library Modal Logic
     if (!selectedLibProgram && typeof PIC_PROGRAM_LIBRARY !== 'undefined' && PIC_PROGRAM_LIBRARY.length > 0) {
@@ -1007,7 +1067,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!libraryModal) return;
         libraryModal.classList.remove('open');
         if (railBtnLibrary) railBtnLibrary.classList.remove('active');
-        if (railBtnEditor) railBtnEditor.classList.add('active');
+        if (mainLayout && mainLayout.classList.contains('mobile-view-board')) {
+            if (railBtnBoard) railBtnBoard.classList.add('active');
+            if (railBtnEditor) railBtnEditor.classList.remove('active');
+        } else {
+            if (railBtnEditor) railBtnEditor.classList.add('active');
+            if (railBtnBoard) railBtnBoard.classList.remove('active');
+        }
     }
 
     if (railBtnLibrary) {
@@ -1043,7 +1109,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 editor.setValue(selectedLibProgram.code);
                 clearErrors();
                 closeLibraryModal();
+                setMobileView('editor');
                 editor.focus();
+                setTimeout(() => editor.refresh(), 20);
                 addCompilerLog(`Program "${selectedLibProgram.name}" bol úspešne nahraný do editora.`, 'success');
             }
         });
