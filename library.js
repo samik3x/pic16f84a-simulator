@@ -184,7 +184,7 @@ const PIC_PROGRAM_LIBRARY = [
 
 int i;
 int nahoda = 0;
-char kocka[8] = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80};
+char kocka[8] = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20};
 
 void main(void) {
     TRISA = 0x01;
@@ -196,7 +196,7 @@ void main(void) {
             while (TL1) {
                 PORTB = 0xff;
                 __delay_ms(200);
-                nahoda = (nahoda + 1) % 8;
+                nahoda = (nahoda + 1) % 6;
             }
             for (i = 0; i < 3; i++) {
                 PORTB = kocka[nahoda];

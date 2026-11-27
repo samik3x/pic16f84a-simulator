@@ -125,6 +125,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const compilerLogsList = document.getElementById('compilerLogsList');
     const errorCountBadge = document.getElementById('errorCountBadge');
 
+    // Board Output Module Elements (LEDs vs 7-Segment Display)
+    const btnModeLeds = document.getElementById('btnModeLeds');
+    const btnMode7Seg = document.getElementById('btnMode7Seg');
+    const pcbLedsModule = document.getElementById('pcbLedsModule');
+    const pcb7SegModule = document.getElementById('pcb7SegModule');
+    const hardwarePaneTitle = document.getElementById('hardwarePaneTitle');
+    const ledColorGroup = document.getElementById('ledColorGroup');
+
     // 4. Activity Rail Buttons & Modals
     const railBtnBoard = document.getElementById('railBtnBoard');
     const railBtnEditor = document.getElementById('railBtnEditor');
@@ -165,9 +173,8 @@ document.addEventListener('DOMContentLoaded', () => {
     speedSelector.addEventListener('change', applySpeedSetting);
     applySpeedSetting();
 
-    // 6. LED Color Changing
-    ledColorPicker.addEventListener('change', (e) => {
-        const col = e.target.value;
+    // 6. LED Color Changing (Tactile Swatches)
+    function setLedColor(col) {
         const root = document.documentElement;
         if (col === 'yellow') {
             root.style.setProperty('--led-yellow-on', '#fbbf24');
@@ -186,7 +193,60 @@ document.addEventListener('DOMContentLoaded', () => {
             root.style.setProperty('--led-yellow-off', '#0c4a6e');
             root.style.setProperty('--led-yellow-glow', 'rgba(56, 189, 248, 0.7)');
         }
+
+        document.querySelectorAll('.color-swatch-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-color') === col);
+        });
+
+        if (ledColorPicker) ledColorPicker.value = col;
+        localStorage.setItem('prm_led_color', col);
+    }
+
+    if (ledColorPicker) {
+        ledColorPicker.addEventListener('change', (e) => setLedColor(e.target.value));
+    }
+
+    document.querySelectorAll('.color-swatch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const col = btn.getAttribute('data-color');
+            if (col) setLedColor(col);
+        });
     });
+
+    const savedLedColor = localStorage.getItem('prm_led_color') || 'yellow';
+    setLedColor(savedLedColor);
+
+    // 6b. Output Module Mode Switcher (8 LEDs vs 7-Segment Display)
+    function setOutputModuleMode(mode) {
+        if (mode === '7seg') {
+            if (pcbLedsModule) pcbLedsModule.style.display = 'none';
+            if (pcb7SegModule) pcb7SegModule.style.display = 'flex';
+            if (btnModeLeds) btnModeLeds.classList.remove('active');
+            if (btnMode7Seg) btnMode7Seg.classList.add('active');
+            if (hardwarePaneTitle) hardwarePaneTitle.textContent = 'Vývojová doska (7-Segment)';
+            if (ledColorGroup) ledColorGroup.style.display = 'none';
+            localStorage.setItem('prm_output_mode', '7seg');
+        } else {
+            if (pcbLedsModule) pcbLedsModule.style.display = 'flex';
+            if (pcb7SegModule) pcb7SegModule.style.display = 'none';
+            if (btnModeLeds) btnModeLeds.classList.add('active');
+            if (btnMode7Seg) btnMode7Seg.classList.remove('active');
+            if (hardwarePaneTitle) hardwarePaneTitle.textContent = 'Vývojová doska s ledkami';
+            if (ledColorGroup) ledColorGroup.style.display = 'inline-flex';
+            localStorage.setItem('prm_output_mode', 'leds');
+        }
+    }
+
+    if (btnModeLeds) {
+        btnModeLeds.addEventListener('click', () => setOutputModuleMode('leds'));
+    }
+    if (btnMode7Seg) {
+        btnMode7Seg.addEventListener('click', () => setOutputModuleMode('7seg'));
+    }
+
+    // Default to '7seg' as requested by the user, or respect saved user preference
+    const savedOutputMode = localStorage.getItem('prm_output_mode') || '7seg';
+    setOutputModuleMode(savedOutputMode);
 
     // 7. Theme & Code Editor Appearance Management
     const themeSelector = document.getElementById('themeSelector');
@@ -683,6 +743,27 @@ document.addEventListener('DOMContentLoaded', () => {
         const decEl = document.getElementById('portbDec');
         if (decEl) decEl.textContent = portb.toString();
 
+        // Update 7-Segment Display Segments & Indicators (RB0=A, RB1=B, RB2=C, RB3=D, RB4=E, RB5=F, RB6=G, RB7=DP)
+        const segKeys = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'];
+        for (let i = 0; i < 8; i++) {
+            const key = segKeys[i];
+            const isOutput = ((trisb >> i) & 1) === 0;
+            const bit = (portb >> i) & 1;
+            const isLit = isOutput && (bit === 1);
+            const segEl = document.getElementById(`seg_${key}`);
+            const segInd = document.getElementById(`segind_${key}`);
+            const segChip = document.getElementById(`chip_${key}`);
+            if (segEl) segEl.classList.toggle('lit', isLit);
+            if (segInd) segInd.classList.toggle('lit', isLit);
+            if (segChip) segChip.classList.toggle('lit', isLit);
+        }
+
+        // Update PORTB 7-Segment Summary Values
+        const hex7Seg = document.getElementById('portbHex7Seg');
+        if (hex7Seg) hex7Seg.textContent = '0x' + portb.toString(16).padStart(2, '0').toUpperCase();
+        const bin7Seg = document.getElementById('portbBin7Seg');
+        if (bin7Seg) bin7Seg.textContent = portb.toString(2).padStart(8, '0');
+
         // Update Button State Indicators
         const btnKeys = ['TL1', 'TL2', 'TL3', 'TL4', 'TL5'];
         for (let i = 0; i < 5; i++) {
@@ -908,6 +989,44 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const btnHeaderLibrary = document.getElementById('btnHeaderLibrary');
+    const btnHeaderSettings = document.getElementById('btnHeaderSettings');
+
+    if (btnHeaderLibrary) {
+        btnHeaderLibrary.addEventListener('click', () => {
+            if (helpModal) helpModal.classList.remove('open');
+            openLibraryModal();
+        });
+    }
+
+    if (btnHeaderSettings) {
+        btnHeaderSettings.addEventListener('click', () => {
+            if (libraryModal) libraryModal.classList.remove('open');
+            if (helpModal) helpModal.classList.add('open');
+        });
+    }
+
+    // Modern Settings Tabs switching
+    const settingsTabBtns = document.querySelectorAll('.settings-tab-btn');
+    const settingsTabContents = {
+        tabLook: document.getElementById('secTabLook'),
+        tabKeys: document.getElementById('secTabKeys'),
+        // tabPinout removed
+    };
+
+    settingsTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            settingsTabBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const target = btn.getAttribute('data-stab');
+            Object.keys(settingsTabContents).forEach(key => {
+                if (settingsTabContents[key]) {
+                    settingsTabContents[key].style.display = (key === target) ? 'block' : 'none';
+                }
+            });
+        });
+    });
+
     if (railBtnSettings) {
         railBtnSettings.addEventListener('click', () => {
             if (libraryModal) libraryModal.classList.remove('open');
@@ -972,6 +1091,36 @@ document.addEventListener('DOMContentLoaded', () => {
         return libraryEditor;
     }
 
+    function getProgramIconSvg(id) {
+        switch(id) {
+            case 'svetelny_had':
+                return {
+                    chipClass: 'chip-green',
+                    svg: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3C4.8 3 3 4.8 3 7s1.8 4 4 4h10c2.2 0 4 1.8 4 4s-1.8 4-4 4H4"/><polyline points="8 20 4 20 4 16"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/></svg>`
+                };
+            case 'kocka':
+                return {
+                    chipClass: 'chip-blue',
+                    svg: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="16" cy="16" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`
+                };
+            case 'kocka_hb_db':
+                return {
+                    chipClass: 'chip-purple',
+                    svg: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="14" height="14" rx="2.5"/><circle cx="6" cy="6" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M16 8h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-4"/></svg>`
+                };
+            case 'reset':
+                return {
+                    chipClass: 'chip-amber',
+                    svg: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`
+                };
+            default:
+                return {
+                    chipClass: 'chip-blue',
+                    svg: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`
+                };
+        }
+    }
+
     function renderLibraryItems(filterText = '') {
         if (!libraryItemsList || typeof PIC_PROGRAM_LIBRARY === 'undefined') return;
         libraryItemsList.innerHTML = '';
@@ -998,12 +1147,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const itemCard = document.createElement('div');
             itemCard.className = `lib-item-card ${selectedLibProgram && selectedLibProgram.id === p.id ? 'active' : ''}`;
             itemCard.setAttribute('data-id', p.id);
+            const iconInfo = getProgramIconSvg(p.id);
+            const tagBadge = (p.tag || p.id || 'XC8').toUpperCase();
+
             itemCard.innerHTML = `
                 <div class="lib-item-title-row">
-                    <span class="lib-item-name">
-                        <span style="font-size: 14px; line-height: 1; flex-shrink: 0;">${p.icon || '📄'}</span>
-                        <span style="flex: 1; text-align: left;">${p.name}</span>
-                    </span>
+                    <div class="lib-item-title-left">
+                        <span class="lib-icon-chip ${iconInfo.chipClass}">${iconInfo.svg}</span>
+                        <span class="lib-item-name-text" title="${p.name}">${p.name}</span>
+                    </div>
+                    <span class="lib-item-tag">${tagBadge}</span>
                 </div>
                 <div class="lib-item-desc">${p.desc}</div>
             `;
@@ -1030,9 +1183,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        if (libDetailTitle) libDetailTitle.textContent = `${p.icon || '📄'} ${p.name}`;
+        if (libDetailTitle) libDetailTitle.textContent = p.name;
         if (libDetailDesc) libDetailDesc.textContent = p.desc;
-        if (libDetailBadge) libDetailBadge.textContent = p.tag || 'XC8';
+        if (libDetailBadge) libDetailBadge.textContent = (p.tag || 'XC8').toUpperCase();
 
         const ed = getOrInitLibraryEditor();
         if (ed) {
@@ -1261,3 +1414,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initial hardware state notification
     pic.notifyState();
 });
+
+    // Copy button handler for Základné commandy
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-copy-cmd');
+        if (!btn) return;
+        const code = btn.getAttribute('data-code');
+        if (!code) return;
+        navigator.clipboard.writeText(code).then(() => {
+            const originalText = btn.innerHTML;
+            btn.classList.add('copied');
+            btn.innerHTML = '<span>✓ Skopírované</span>';
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                btn.innerHTML = originalText;
+            }, 1500);
+        }).catch(err => {
+            console.error('Copy failed:', err);
+        });
+    });
