@@ -235,6 +235,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (ledColorGroup) ledColorGroup.style.display = 'inline-flex';
             localStorage.setItem('prm_output_mode', 'leds');
         }
+        if (pic && typeof pic.onStateChange === 'function' && typeof pic.getState === 'function') {
+            pic.onStateChange(pic.getState());
+        }
     }
 
     if (btnModeLeds) {
@@ -744,12 +747,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (decEl) decEl.textContent = portb.toString();
 
         // Update 7-Segment Display Segments & Indicators (RB0=A, RB1=B, RB2=C, RB3=D, RB4=E, RB5=F, RB6=G, RB7=DP)
+        // Spoločná anóda (Common Anode / CA): 0 = svetlo (svieti), 1 = tma (zhasnuté)
         const segKeys = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'];
         for (let i = 0; i < 8; i++) {
             const key = segKeys[i];
             const isOutput = ((trisb >> i) & 1) === 0;
             const bit = (portb >> i) & 1;
-            const isLit = isOutput && (bit === 1);
+            const isLit = isOutput && (bit === 0);
             const segEl = document.getElementById(`seg_${key}`);
             const segInd = document.getElementById(`segind_${key}`);
             const segChip = document.getElementById(`chip_${key}`);
