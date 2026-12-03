@@ -357,23 +357,38 @@
                             </div>
                         </div>
 
-                        <!-- Mini Silkscreen Pinout Guide (A-G layout) -->
+                        <!-- Mini Silkscreen Pinout Guide (Bit 0-7 schematic) -->
                         <div class="seg-layout-guide">
-                            <span class="seg-guide-tag">Rozloženie:</span>
-                            <div class="seg-mini-diagram">
-                                <span class="guide-a">A</span>
-                                <div class="guide-row">
-                                    <span class="guide-f">F</span>
-                                    <span class="guide-g">G</span>
-                                    <span class="guide-b">B</span>
-                                </div>
-                                <div class="guide-row">
-                                    <span class="guide-e">E</span>
-                                    <span class="guide-d">D</span>
-                                    <span class="guide-c">C</span>
-                                </div>
-                                <span class="guide-dp">· DP</span>
+                            <div class="seg-guide-info">
+                                <span class="seg-guide-tag">Rozloženie:</span>
+                                <span class="seg-guide-sub">Bity RB0 – RB7</span>
                             </div>
+                            <svg class="seg-schematic-svg" viewBox="0 0 96 104" xmlns="http://www.w3.org/2000/svg" aria-label="Rozloženie bitov 7-segmentového displeja 0 až 7">
+                                <!-- Segment 0 (Top / RB0) -->
+                                <line class="seg-sch-bar" x1="28" y1="19" x2="60" y2="19" />
+                                <text class="seg-sch-num" x="44" y="12">0</text>
+                                <!-- Segment 5 (Top-Left / RB5) -->
+                                <line class="seg-sch-bar" x1="22" y1="25" x2="22" y2="49" />
+                                <text class="seg-sch-num" x="11" y="40">5</text>
+                                <!-- Segment 1 (Top-Right / RB1) -->
+                                <line class="seg-sch-bar" x1="66" y1="25" x2="66" y2="49" />
+                                <text class="seg-sch-num" x="77" y="40">1</text>
+                                <!-- Segment 6 (Middle / RB6) -->
+                                <line class="seg-sch-bar" x1="28" y1="54" x2="60" y2="54" />
+                                <text class="seg-sch-num" x="44" y="47">6</text>
+                                <!-- Segment 4 (Bottom-Left / RB4) -->
+                                <line class="seg-sch-bar" x1="22" y1="59" x2="22" y2="83" />
+                                <text class="seg-sch-num" x="11" y="74">4</text>
+                                <!-- Segment 2 (Bottom-Right / RB2) -->
+                                <line class="seg-sch-bar" x1="66" y1="59" x2="66" y2="83" />
+                                <text class="seg-sch-num" x="77" y="74">2</text>
+                                <!-- Segment 3 (Bottom / RB3) -->
+                                <line class="seg-sch-bar" x1="28" y1="89" x2="60" y2="89" />
+                                <text class="seg-sch-num" x="44" y="101">3</text>
+                                <!-- Segment 7 (DP / RB7) -->
+                                <circle class="seg-sch-dot" cx="77" cy="88" r="2.6" />
+                                <text class="seg-sch-num seg-sch-num-dp" x="86" y="99">7</text>
+                            </svg>
                         </div>
                     </div>
 
